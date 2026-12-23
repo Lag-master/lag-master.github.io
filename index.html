@@ -1,163 +1,32 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lag-master｜作品集</title>
-<meta name="description" content="Lag-master 的作品集：網站與系統作品、影音創作的展示空間。收錄遠距教學評核查詢系統（Google Apps Script）等作品與互動展示。">
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lag-master｜作品集</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Lag-master 的作品集：網站與系統作品、影音創作的展示空間。用剪輯軟體的介面瀏覽作品，收錄遠距教學評核查詢系統（Google Apps Script）等互動展示。">
 <link rel="canonical" href="https://lag-master.github.io/">
-<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="Lag-master 作品集">
-<meta property="og:title" content="Lag-master｜作品集"><meta property="og:description" content="Lag-master 的作品集：網站與系統作品、影音創作的展示空間。收錄遠距教學評核查詢系統（Google Apps Script）等作品與互動展示。">
-<meta property="og:url" content="https://lag-master.github.io/"><meta property="og:image" content="https://lag-master.github.io/img/eval-system.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="750"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Lag-master 作品集", "url": "https://lag-master.github.io/", "description": "Lag-master 的作品集：網站與系統作品、影音創作的展示空間。收錄遠距教學評核查詢系統（Google Apps Script）等作品與互動展示。", "inLanguage": "zh-Hant-TW"}</script>
+<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="Lag-master 作品集"><meta property="og:title" content="Lag-master｜作品集"><meta property="og:description" content="Lag-master 的作品集：網站與系統作品、影音創作的展示空間。用剪輯軟體的介面瀏覽作品，收錄遠距教學評核查詢系統（Google Apps Script）等互動展示。"><meta property="og:url" content="https://lag-master.github.io/"><meta property="og:image" content="https://lag-master.github.io/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#26272a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Crect x='8' y='8' width='7' height='7' fill='%23fff'/%3E%3Crect x='17' y='8' width='7' height='7' fill='%23fff' opacity='.55'/%3E%3Crect x='8' y='17' width='7' height='7' fill='%23fff' opacity='.55'/%3E%3Crect x='17' y='17' width='7' height='7' fill='%23e8572a'/%3E%3C/svg%3E">
-<style>
-  :root {
-    --ink: #16161a; --sub: #5d5d66; --line: #e6e4df; --bg: #fbfaf7; --card: #fff; --accent: #e8572a;
-    --serif: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", serif;
-    --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
-  a { color: inherit; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
-
-  /* 頁首 */
-  .top { position: sticky; top: 0; z-index: 5; background: rgba(251,250,247,.9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-  .brand { font-weight: 700; letter-spacing: .02em; text-decoration: none; }
-  .nav { display: flex; gap: 26px; font-size: 15px; }
-  .nav a { text-decoration: none; color: var(--sub); }
-  .nav a:hover { color: var(--ink); }
-
-  .hero { padding: 96px 0 72px; border-bottom: 1px solid var(--line); }
-  .hero .kicker { font-size: 13px; letter-spacing: .24em; color: var(--accent); font-weight: 700; }
-  .hero h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(40px, 7vw, 76px); line-height: 1.12; margin: 14px 0 18px; letter-spacing: .01em; }
-  .hero p { font-size: 18px; color: var(--sub); max-width: 40em; margin: 0; }
-  .hero .count { margin-top: 34px; display: flex; gap: 40px; font-size: 14px; color: var(--sub); }
-  .hero .count b { display: block; font-size: 30px; color: var(--ink); font-family: var(--serif); line-height: 1.2; }
-
-  section { padding: 76px 0 24px; }
-  .sh { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
-  .sh h2 { font-family: var(--serif); font-size: 32px; margin: 0; }
-  .sh span { color: var(--sub); font-size: 14px; }
-
-  /* 作品 */
-  .works { display: grid; gap: 64px; }
-  .work { display: grid; grid-template-columns: 1.35fr 1fr; gap: 44px; align-items: center; }
-  .work:nth-child(even) { grid-template-columns: 1fr 1.35fr; }
-  .work:nth-child(even) .shot { order: 2; }
-  .shot { display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #eee; aspect-ratio: 16 / 10; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 40px -22px rgba(0,0,0,.25); }
-  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
-  .shot:hover img { transform: scale(1.03); }
-  .meta { font-size: 13px; color: var(--sub); letter-spacing: .06em; }
-  .meta i { font-style: normal; color: var(--accent); font-weight: 700; margin-right: 10px; }
-  .work h3 { font-family: var(--serif); font-size: 28px; line-height: 1.35; margin: 8px 0 12px; }
-  .work p { color: var(--sub); margin: 0 0 18px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-  .tags span { font-size: 12.5px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 11px; color: var(--sub); }
-  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; text-decoration: none; border-radius: 999px; padding: 11px 22px; font-size: 15px; font-weight: 600; }
-  .btn:hover { background: var(--accent); }
-  .btn:focus-visible, .shot:focus-visible, .nav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-
-  /* 影音 */
-  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 32px; }
-  .video .frame { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--line); }
-  .video iframe { width: 100%; height: 100%; border: 0; display: block; }
-  .video h3 { font-size: 18px; margin: 14px 0 4px; }
-  .video p { color: var(--sub); margin: 0; font-size: 15px; }
-  .empty { border: 1px dashed #cfccc4; border-radius: 14px; padding: 56px 24px; text-align: center; color: var(--sub); background: var(--card); }
-  .empty b { display: block; color: var(--ink); font-family: var(--serif); font-size: 22px; margin-bottom: 6px; }
-
-  footer { margin-top: 90px; border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--sub); font-size: 13.5px; }
-
-  @media (max-width: 820px) {
-    .hero { padding: 64px 0 52px; }
-    .work { grid-template-columns: 1fr; gap: 22px; }
-    .work:nth-child(even) { grid-template-columns: 1fr; }
-    .work:nth-child(even) .shot { order: 0; }
-    .nav { gap: 18px; }
-    .videos { grid-template-columns: 1fr; }
-  }
-</style>
-</head>
-<body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="#" id="brand"></a>
-  <nav class="nav"><a href="#works">作品</a><a href="#videos">影音</a></nav>
-</div></header>
-
-<main>
-  <div class="hero"><div class="wrap">
-    <div class="kicker">PORTFOLIO</div>
-    <h1 id="name"></h1>
-    <p id="intro"></p>
-    <div class="count"><div><b id="nW">0</b>作品</div><div><b id="nV">0</b>影音</div></div>
-  </div></div>
-
-  <section id="works"><div class="wrap">
-    <div class="sh"><h2>作品</h2><span>點圖片或按鈕開啟互動展示</span></div>
-    <div class="works" id="workList"></div>
-  </div></section>
-
-  <section id="videos"><div class="wrap">
-    <div class="sh"><h2>影音</h2></div>
-    <div id="videoList"></div>
-  </div></section>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Lag-master 作品集", "url": "https://lag-master.github.io/", "description": "Lag-master 的作品集：網站與系統作品、影音創作的展示空間。用剪輯軟體的介面瀏覽作品，收錄遠距教學評核查詢系統（Google Apps Script）等互動展示。", "inLanguage": "zh-Hant-TW"}</script>
+<link rel="stylesheet" href="style.css"></head><body>
+<noscript><p style="padding:24px">這個網站需要開啟 JavaScript。作品：<a href="https://lag-master.github.io/eval-system/">遠距教學評核查詢系統</a></p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grade" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feComponentTransfer><feFuncR id="gR" type="gamma"/><feFuncG id="gG" type="gamma"/><feFuncB id="gB" type="gamma"/></feComponentTransfer><feColorMatrix id="gS" type="saturate" values="1"/><feComponentTransfer><feFuncR class="gc" type="linear"/><feFuncG class="gc" type="linear"/><feFuncB class="gc" type="linear"/></feComponentTransfer></filter></svg>
+<div class="app">
+<header class="top"><h1 id="nm"></h1><p id="intro"></p><button class="tg" id="tgP" aria-pressed="true"></button><button class="tg" id="tgI" aria-pressed="true"></button></header>
+<main style="display:grid;min-height:0">
+<section class="pg" id="media" aria-label="素材"><div class="pn"><div class="ph">全部作品 <span id="cnt"></span></div><div class="sc gr" id="grid"></div></div><div class="pn side"><div class="ph">素材資訊</div><div class="sc" data-info></div></div></section>
+<section class="pg" id="edit" aria-label="剪輯">
+ <div class="pn pool"><div class="ph">素材庫</div><div class="sc" id="pool"></div></div>
+ <div class="pn view"><div class="ph"><span id="vn"></span><button class="r lk" id="fxr" hidden>還原畫面調整</button></div><div class="slot" data-slot><div class="mon" id="mon"></div></div>
+  <div class="tr"><span class="tc" id="tc" aria-label="時間碼"></span><span class="sp" id="spd"></span><div class="c"><button id="pv" title="上一段" aria-label="上一段"></button><button id="play"></button><button id="nx" title="下一段" aria-label="下一段"></button></div><div class="rt"><button class="loop" id="loop" aria-pressed="true" title="循環播放" aria-label="循環播放"></button><button class="safe" id="safe" aria-pressed="false" title="安全框" aria-label="安全框"></button><button id="full" title="全螢幕" aria-label="全螢幕"></button></div></div></div>
+ <div class="pn insp"><div class="ph">檢查器</div><div class="sc"><div data-info></div><div class="fx" id="fx"></div></div></div>
+ <div class="time"><div class="tb"><button id="tA" aria-pressed="true" title="選取工具（A）"></button><button id="tB" aria-pressed="false" title="剪切工具（B）：點素材把它切開"></button><button id="tN" aria-pressed="true" title="吸附（N）"></button><i></i><button id="und" title="復原（Ctrl+Z）" disabled></button><button id="rst" title="還原成原本的剪輯" disabled></button><label>縮放<input type="range" id="zm" min="1" max="6" step=".05" value="1" aria-label="時間軸縮放"></label></div>
+  <div class="tw" id="tw"><div class="hd"><div></div><div>字幕</div><div>V2</div><div>V1</div></div><div class="ts" id="ts"><div class="ti" id="ti"><div class="ru" id="ru"></div><div class="st" id="ST"></div><div class="vt" id="V2" data-tr="V2"></div><div class="vt" id="V1" data-tr="V1"></div><div class="snap" id="snap" hidden></div><div class="hdp" id="hdp"><span class="tip" id="tip">拖曳播放頭，或按空白鍵</span></div></div></div></div></div>
+</section>
+<section class="pg" id="nodes" aria-label="節點"><div class="pn"><div class="ph">監看器 <span id="nv"></span></div><div class="slot" data-slot></div></div><div class="pn"><div class="ph">節點說明</div><div class="sc ic" id="ni" aria-live="polite"></div></div><div class="pn g"><div class="ph">這個作品怎麼運作 <span id="nw"></span><button class="r lk" id="nr">重新排列</button></div><div class="ng" id="ng"></div></div></section>
+<section class="pg" id="color" aria-label="調色"><div class="pn"><div class="ph">監看器</div><div class="slot" data-slot></div></div><div class="pn"><div class="ph">風格</div><div class="sc lks" id="lks"></div></div><div class="pn w"><div class="ph">色輪 <span>拖曳圓點，雙擊歸零</span><button class="r lk" id="gr">全部歸零</button></div><div class="whs" id="whs"></div></div><div class="pn s"><div class="ph">示波器 <span>RGB 分量</span></div><canvas id="scope" aria-label="目前畫面的紅綠藍亮度分布"></canvas></div></section>
+<section class="pg" id="deliver" aria-label="輸出"><div class="pn"><div class="ph">完成的作品</div><ul class="sc q" id="q"></ul></div><div class="pn"><div class="ph">關於</div><div class="sc ab" id="ab"></div></div></section>
 </main>
-
-<footer><div class="wrap" id="foot"></div></footer>
-
-<script src="content.js"></script>
-<script>
-(function () {
-  'use strict';
-  var S = window.SITE || {}, works = S.works || [], videos = S.videos || [];
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  // 只接受站內路徑或 https 網址,避免不安全的連結
-  var safeUrl = function (u) { u = String(u || '').trim(); return (/^https:\/\//i.test(u) || /^\/(?!\/)/.test(u) || /^[\w.\-\/]+$/.test(u)) ? u : '#'; };
-  var ytId = function (u) {
-    var m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
-    return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : '');
-  };
-
-  var name = S.name || '作品集';
-  document.title = name + '｜作品集';
-  document.getElementById('brand').textContent = name;
-  document.getElementById('name').textContent = name;
-  document.getElementById('intro').textContent = S.intro || '';
-  document.getElementById('nW').textContent = works.length;
-  
-  document.getElementById('foot').textContent = '© ' + new Date().getFullYear() + ' ' + name;
-
-  document.getElementById('workList').innerHTML = works.map(function (w) {
-    var link = safeUrl(w.link);
-    return '<article class="work">' +
-      '<a class="shot" href="' + esc(link) + '" aria-label="開啟 ' + esc(w.title) + ' 展示">' +
-        (w.img ? '<img src="' + esc(safeUrl(w.img)) + '" alt="' + esc(w.title) + ' 展示畫面" loading="lazy">' : '') + '</a>' +
-      '<div><div class="meta">' + (w.year ? '<i>' + esc(w.year) + '</i>' : '') + '作品</div>' +
-        '<h3>' + esc(w.title) + '</h3><p>' + esc(w.desc) + '</p>' +
-        '<div class="tags">' + (w.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
-        '<a class="btn" href="' + esc(link) + '">開啟展示 <span aria-hidden="true">→</span></a>' +
-      '</div></article>';
-  }).join('');
-
-  var vl = document.getElementById('videoList');
-  var vids = videos.filter(function (v) { return ytId(v.youtube); });
-  document.getElementById('nV').textContent = vids.length;
-  if (!vids.length) {
-    vl.innerHTML = '<div class="empty"><b>影音作品準備中</b>即將在這裡分享。</div>';
-  } else {
-    vl.className = 'videos';
-    vl.innerHTML = vids.map(function (v) {
-      return '<article class="video"><div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/' + ytId(v.youtube) +
-        '" title="' + esc(v.title) + '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' +
-        '<h3>' + esc(v.title) + '</h3>' + (v.desc ? '<p>' + esc(v.desc) + '</p>' : '') + '</article>';
-    }).join('');
-  }
-})();
-</script>
-</body>
-</html>
+<nav class="pages" role="tablist" aria-label="頁面" id="pages"></nav>
+</div>
+<dialog id="help" aria-labelledby="hh"><h2 id="hh">鍵盤快速鍵</h2><table><tr><td><kbd>空白鍵</kbd></td><td>播放、暫停</td></tr><tr><td><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></td><td>倒轉、停止、快轉（連按會加速）</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>前後一格，按住 Shift 是一秒</td></tr><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>上一段、下一段</td></tr><tr><td><kbd>A</kbd> <kbd>B</kbd></td><td>選取工具、剪切工具</td></tr><tr><td><kbd>Delete</kbd></td><td>刪除選取的片段</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd></td><td>復原</td></tr></table><p style="margin-top:14px;color:var(--mu)">時間軸可以放心亂剪，重新整理就會恢復原狀。</p><button class="go" id="hc">知道了</button></dialog>
+<script src="content.js"></script><script src="app.js"></script></body></html>
