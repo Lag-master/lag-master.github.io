@@ -8,39 +8,61 @@ window.SITE = {
   name: 'Lag-master',
   intro: '網站與系統作品、影音創作的展示空間。',
 
-  // ---- 網站作品：越上面的越先出現 ----
+  // ---- 網站作品（筆電桌面的「網站作品」，像瀏覽器一樣開分頁）：越上面的越先出現 ----
+  // link 是 lag-master.github.io 底下的網站，會直接在裡面打開，內容永遠是最新版。
+  // 其他網址的網站要另外設定才能嵌入，沒設定時會改放 shots 的截圖。
   works: [
     {
       title: '遠距教學評核查詢系統',
-      desc: '用 Google 試算表做成的校務查詢系統。各學院登入查自己的評核結果，管理員在網頁上編輯、上傳與計算獎勵。',
+      desc: '讓各學院自己查到遠距課程的評核結果、意見和公告。管理員上傳評核表、直接在網頁上修改，系統會自動算出免評期限和獎勵資格。資料皆為虛構，每個畫面都能操作。',
       tags: ['Google Apps Script', 'Google 試算表'],
       year: '2026',
       link: 'https://lag-master.github.io/Distance-Learning-Course-Evaluation-System/',
-      // 截圖與說明，第一張是封面（圖片放在 img 資料夾）
-      shots: [
-        { img: 'img/cover.jpg', text: '整套系統攤成一張地圖' },
-        { img: 'img/s1.jpg', text: '各學院用自己的帳號登入' },
-        { img: 'img/s2.jpg', text: '只看得到自己學院的評核結果' },
-        { img: 'img/a2.jpg', text: '管理員直接在網頁上編輯' },
-        { img: 'img/a3.jpg', text: '改錯了，20 秒內可以復原' },
-        { img: 'img/u2.jpg', text: '上傳 Excel，先檢查再寫入' },
-        { img: 'img/a5.jpg', text: '自動算出符合獎勵的課程' }
-      ]
+      // 第一張是封面（圖片放在 img 資料夾）
+      shots: [{ img: 'img/distance.jpg', text: '整套系統攤成一張地圖' }]
     }
     // 新增作品時，在上一個 } 後面加逗號，再複製一段 { ... } 貼在這裡
   ],
 
-  // ---- 影音作品（筆電桌面的「影音作品」）。youtube 填影片網址，不公開的影片也可以 ----
+  // ---- 影音作品（筆電桌面的「影音作品」，像剪輯軟體）----
+  // tracks 是軌道由上到下的順序，每一軌是一種類型；沒有影片的類型不會出現。
+  tracks: ['實境節目', '活動紀錄', '紀錄片'],
+
+  // youtube 填影片網址，不公開的影片也可以。date 決定時間線上的先後，type 決定放在哪一軌。
+  // nodes 是「解構」頁的節點：name 是名稱，from 是接在哪些節點後面，text 是說明，也可以加 img。
+  // text 留空的節點，線上不會顯示。
   videos: [
     {
       title: '2023 輔仁大學水上運動會',
-      desc: '輔仁大學影像傳播學系「進階影音節目企劃與製作」課程作品，2023。',
-      youtube: 'https://www.youtube.com/watch?v=RMTmJQGXrEA'
+      desc: '輔仁大學影像傳播學系「進階影音節目企劃與製作」課程作品，2023。擔任後製。',
+      type: '活動紀錄',
+      date: '2023-06',
+      length: '13:57',
+      youtube: 'https://www.youtube.com/watch?v=RMTmJQGXrEA',
+      nodes: [
+        { name: '節目企劃', text: '' },
+        { name: '岸上攝影', from: ['節目企劃'], text: '' },
+        { name: '水下攝影', from: ['節目企劃'], text: '' },
+        { name: '導播與收音', from: ['節目企劃'], text: '' },
+        { name: '剪輯構思', from: ['岸上攝影', '水下攝影', '導播與收音'], text: '' },
+        { name: '成品', from: ['剪輯構思'], text: '片長 13 分 57 秒。我在後製組。' }
+      ]
     },
     {
       title: '一心一意',
       desc: '輔仁大學影像傳播學系 錄創B班第六組作品，2022。擔任場記與共同剪輯。',
-      youtube: 'https://www.youtube.com/watch?v=xXsUYPmdkko'
+      type: '紀錄片',
+      date: '2022-06',
+      length: '6:18',
+      youtube: 'https://www.youtube.com/watch?v=xXsUYPmdkko',
+      nodes: [
+        { name: '題材', text: '' },
+        { name: '企劃', from: ['題材'], text: '' },
+        { name: '拍攝', from: ['企劃'], text: '' },
+        { name: '場記', from: ['企劃'], text: '我在現場擔任場記。' },
+        { name: '剪輯構思', from: ['拍攝', '場記'], text: '' },
+        { name: '成品', from: ['剪輯構思'], text: '片長 6 分 18 秒，由我和一位組員共同剪輯。' }
+      ]
     }
     // 新增影片時，在上一個 } 後面加逗號，再複製一段 { ... } 貼在這裡
   ],
@@ -48,6 +70,18 @@ window.SITE = {
   // ---- 穿越機影片（點桌上的穿越機後播放，只播第一支）----
   fpv: [
     // { title: '影片標題', desc: '在哪裡飛的', youtube: 'https://www.youtube.com/watch?v=xxxxxxxxxxx' }
+  ],
+
+  // ---- 自由探索時，飛近景點會跳出的介紹（id 對應場景裡的位置，不要改；名稱和文字可以改）----
+  places: [
+    { id: 'cafe', name: '海邊咖啡廳', text: '你的工作桌就在這裡。長窗、木吧台和編織吊燈，參考台灣東部靠海的咖啡廳。' },
+    { id: 'tank', name: '沉睡戰車', text: '原型在金門歐厝沙灘，是一輛美製 M18 地獄貓驅逐戰車，據說曾經當作靶車。退潮時才會從沙裡露出來。' },
+    { id: 'rails', name: '軌條砦', text: '把鐵軌斜插在水泥座上，成排朝向海面，用來阻擋登陸的船艇。金門的沙灘上還留著很多。' },
+    { id: 'bunker', name: '岬角碉堡', text: '射口對著海面，頂上長滿了草。金門海岸線留有許多這樣的軍事據點。' },
+    { id: 'granite', name: '花崗岩岬角', text: '金門島以花崗片麻岩為主，海浪把岬角磨成一顆顆渾圓的大石頭。' },
+    { id: 'reef', name: '黑色礁石', text: '退潮後才看得到的平緩礁石，被海水染成深色，和淺黃的沙灘對比很明顯。' },
+    { id: 'woods', name: '木麻黃防風林', text: '金門風大沙多，木麻黃是早年造林的主要樹種，在沙丘後面擋風固沙。' },
+    { id: 'islands', name: '海平面上的島', text: '金門離對岸很近，天氣好的時候，從海邊就看得到遠方的陸地和小島。' }
   ],
 
   // ---- 桌巾底下的彩蛋：可以再加 img: 'img/檔名.jpg' 或 youtube: '影片網址' ----

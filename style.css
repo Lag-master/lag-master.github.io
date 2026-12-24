@@ -24,14 +24,9 @@ button,a.go{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:0
 .win header{display:flex;align-items:center;justify-content:space-between;flex:none;padding-left:16px;background:#ffd34d;border-bottom:3px solid #241c33;cursor:grab;touch-action:none}
 .win h2{margin:0;font-size:17px}.win header button{background:none;min-width:48px;border-radius:0;font-size:22px;line-height:1}.win header button:hover{background:#e0343b;color:#fff}
 .body{flex:1;min-height:0;overflow:auto;padding:clamp(16px,2.2cqw,28px)}
-.work{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(16px,2.4cqw,32px)}
-.work figure{margin:0}.work figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:6px;background:#eeebf4}
-.work figcaption{margin:8px 0 10px;font-weight:600}.th{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.th button{padding:0;min-height:44px;overflow:hidden;border-radius:4px;background:#eeebf4}.th img{display:block;width:100%;height:44px;object-fit:cover;object-position:top}.th [aria-pressed=true]{box-shadow:0 0 0 3px #2f5fe0}
 .body h3{margin:0 0 10px;font-size:clamp(21px,2.3cqw,30px);line-height:1.25}.body p{margin:0 0 14px}.body .meta{color:#5d5570;font-size:15px}
-a.go{display:inline-flex;align-items:center;background:#e0343b;color:#fff}
 .soon{display:grid;place-items:center;aspect-ratio:16/8;margin-bottom:16px;background:#241c33;color:#fff;border-radius:6px;font-weight:600}
-@container (max-width:640px){.icons{left:12px;right:12px;top:22px;justify-content:space-around;gap:0}.icons button{width:104px;padding:12px 0;font-size:16px}.icons img{width:72px;margin-bottom:8px}.win,.win.small{inset:8px 8px 56px;width:auto;height:auto;box-shadow:none}.work{grid-template-columns:minmax(0,1fr)}.th{grid-template-columns:repeat(4,minmax(0,1fr))}#os .mark{left:14px;bottom:70px;font-size:15cqw}}
+@container (max-width:640px){.icons{left:12px;right:12px;top:22px;justify-content:space-around;gap:0}.icons button{width:104px;padding:12px 0;font-size:16px}.icons img{width:72px;margin-bottom:8px}.win,.win.small{inset:8px 8px 56px;width:auto;height:auto;box-shadow:none}#os .mark{left:14px;bottom:70px;font-size:15cqw}}
 /* 穿越機影片頁與飛行介面 */
 #film{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px 20px;background:#241c33;color:#fff;overflow:auto;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .38s cubic-bezier(.5,0,.2,1),visibility 0s .38s}
 #film.on{clip-path:inset(0);visibility:visible;transition:clip-path .38s cubic-bezier(.5,0,.2,1)}
@@ -47,5 +42,25 @@ a.go{display:inline-flex;align-items:center;background:#e0343b;color:#fff}
 .stick span{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);padding:2px 9px;background:#fff;border-radius:4px;font-size:14px;font-weight:600;white-space:nowrap}
 @media(max-width:700px){#keys{display:none}#sim .row{gap:6px;flex-wrap:nowrap}#sim .row button{padding:0 9px;font-size:14px;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.vid{margin-bottom:28px}.vid iframe,#egg .slot iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px}.vid h3{margin:12px 0 4px}#egg .slot img{width:100%;height:100%;object-fit:contain;border-radius:5px}
-@container (min-width:641px){.win[data-id=film]{left:14cqw;top:2.5cqw;width:min(960px,66cqw);max-height:calc(100cqh - 5cqw - max(4.4cqw,48px))}.win[data-id=me]{left:46cqw;top:5cqw}}
+#egg .slot iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px}#egg .slot img{width:100%;height:100%;object-fit:contain;border-radius:5px}
+@container (min-width:641px){.win[data-id=me]{left:46cqw;top:5cqw}}
+/* 競賽計時、景點介紹、選單面板 */
+#race{position:absolute;left:50%;top:72px;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}#race p{margin:0;font-variant-numeric:tabular-nums}
+#clock{padding:4px 18px;background:#241c33;color:#fff;border-radius:8px;font:900 clamp(26px,3.4vw,42px)/1.25 "Arial Black",Arial,sans-serif}
+#split{padding:2px 12px;background:#fff;border-radius:6px;font-weight:700;font-size:19px}#split.good{background:#1f8f5c;color:#fff}#split.bad{background:#c92a33;color:#fff}
+#count{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);margin:0;font:900 clamp(110px,20vw,230px)/1 "Arial Black",Arial,sans-serif;color:#fff;-webkit-text-stroke:10px #241c33;paint-order:stroke fill}#count.go{color:#ffd34d}
+#mark{position:absolute;left:0;top:0;padding:3px 11px;background:#fff;border:3px solid #241c33;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap}#mark.off{background:#e0343b;color:#fff}
+#place{position:absolute;left:50%;bottom:78px;width:min(480px,calc(100vw - 380px));padding:14px 20px 16px;background:#fff;border-radius:10px;opacity:0;transform:translate(-50%,14px);transition:opacity .25s,transform .25s}#place.on{opacity:1;transform:translate(-50%,0)}
+#place h3{margin:0 0 4px;font-size:20px;line-height:1.35}#place p{margin:0}
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:24px;background:#fff;border-radius:14px;text-align:center;pointer-events:auto;z-index:2}
+.panel h2{margin:0 0 16px;font-size:clamp(24px,3vw,32px);line-height:1.25}.panel p{margin:0 0 14px}.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.pick button{display:grid;align-content:start;gap:6px;padding:20px;border-radius:10px;text-align:left;font-weight:400;background:#dff0ea}.pick button b{font-size:23px;line-height:1.3}.pick button em{font-style:normal;font-size:15px;color:#4d4560}.pick #goRace{background:#ffe1cd}.pick button:hover{box-shadow:inset 0 0 0 3px #241c33}
+#result h2{margin-bottom:4px;font:900 clamp(40px,6vw,60px)/1.15 "Arial Black",Arial,sans-serif;font-variant-numeric:tabular-nums}#result ol{list-style:none;margin:0 auto 18px;padding:0;max-width:380px}
+#result li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;padding:8px 14px;border-radius:7px;text-align:left;font-variant-numeric:tabular-nums}#result li span{font-weight:700;font-size:18px}#result li time{color:#5d5570;font-size:15px}#result li.me{background:#ffe7a6}
+#sim:has(.panel:not([hidden])) :is(.stick,#keys,.top .row){visibility:hidden}
+/* 西洋棋 */
+#chess{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}#chess.on{opacity:1;visibility:visible;transition:opacity .25s .5s}
+#chS{position:absolute;left:14px;top:14px;margin:0;padding:10px 16px;background:#fff;border-radius:8px;font-weight:600}#chess>.row{position:absolute;right:14px;top:14px;justify-content:flex-end;pointer-events:auto}#chess .row button{background:#fff}#chess .row .main{background:#e0343b}#chess button:disabled{opacity:.5;cursor:default}
+#chess label{display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;background:#fff;border-radius:6px;font-weight:600}#chess select{min-height:44px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}#chP{width:auto}#chP .row button{background:#eeebf4}
+@media(max-width:700px){#sim .row{flex-wrap:wrap}#race{top:172px}#place{bottom:auto;top:176px;width:calc(100vw - 28px);padding:12px 16px}.panel{padding:20px 16px}.pick{grid-template-columns:1fr}.pick button{padding:14px 16px}
+#chS{right:14px;text-align:center}#chess>.row{top:auto;bottom:14px;left:14px;justify-content:center}#chess .row button{padding:0 12px}}
