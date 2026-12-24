@@ -59,7 +59,7 @@ void main(){vec3 n=normalize(d);float el=degrees(asin(clamp(n.y,-1.,1.))),az=deg
   const town = [0, 1].map(j => { const P = [], N = [], X = []; for (let i = 0; i < 150; i++) { const left = rnd() < .72, a = left ? -1.12 + .92 * rnd() : .4 + .4 * rnd(), r = 5600, y = 14 + 66 * rnd() ** 2.4 * Math.sin((left ? (a + 1.12) / .92 : (a - .4) / .4) * Math.PI), w = 5 + rnd() * 5, c = Math.cos(a), s = Math.sin(a), n = P.length / 3; for (const [u, v] of [[-w, -5], [w, -5], [w, 5], [-w, 5]]) { P.push(s * r + c * u, y + v, -c * r + s * u); N.push(0, 1, 0) } X.push(n, n + 1, n + 2, n, n + 2, n + 3) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(X); return mesh(W, g, j ? '#ffd58a' : '#ffb765', 0, { glow: 1, cast: false }) });
 
   // 吊燈的光（綠色通道＝暖光，後製時才上色）
-  const lights = bulbs.map(([x, y, z]) => { const l = new T.PointLight(0x00ff00, 0, 34, 1); l.position.set(x, y, z); S.add(l); return l }); const fill = new T.PointLight(0x00ff00, 0, 90, 1); fill.position.set(0, 18, 24); S.add(fill); const back = new T.PointLight(0x00ff00, 0, 46, 1); back.position.set(0, 14, 42); S.add(back);
+  const lights = bulbs.map(([x, y, z, pw = 15, d = 34]) => { const l = new T.PointLight(0x00ff00, 0, d, 1); l.position.set(x, y, z); l.pw = pw; S.add(l); return l }); const fill = new T.PointLight(0x00ff00, 0, 90, 1); fill.position.set(0, 18, 24); S.add(fill); const back = new T.PointLight(0x00ff00, 0, 46, 1); back.position.set(0, 14, 42); S.add(back);
 
   const o = { h: 16.7, run: !RM, dir: V(.4, .66, .64), night: 0, tide: 0 }, sc = V(), mix3 = (v, a, b, t) => v.set(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
   let step = -1, shown = -1;
@@ -69,7 +69,7 @@ void main(){vec3 n=normalize(d);float el=degrees(asin(clamp(n.y,-1.,1.))),az=deg
     const el = track(SUN_EL, h), az = track(SUN_AZ, h), low = sst(13, 7, el) * sst(-4, -1, el); Q.sd.value.copy(aim(az, el)); Q.su.value = low; mix3(Q.sc.value, [1, .62, .36], [1, .86, .6], sst(1, 9, el));
     const nh = h < 12 ? h + 24 : h, me = track([[18.7, -4], [20.4, 5.6], [22, 8.4], [27, 8], [29.4, -4]], nh), ma = track([[18.7, -15], [29.4, 13]], nh), mo = sst(-4, 0, me) * sst(.12, .5, lerp(a.star, b.star, t)); Q.md.value.copy(aim(ma, me)); Q.mo.value = mo;
     Q.st.value = lerp(a.star, b.star, t); o.night = Q.st.value; const lp = lerp(a.lamp, b.lamp, t);
-    mix3(o.dir, a.dir, b.dir, t).normalize(); sun.intensity = lerp(a.sun, b.sun, t); amb.intensity = lerp(a.amb, b.amb, t); lights.forEach(l => l.intensity = 15 * lp); fill.intensity = 17 * lp; back.intensity = 60 * lp;
+    mix3(o.dir, a.dir, b.dir, t).normalize(); sun.intensity = lerp(a.sun, b.sun, t); amb.intensity = lerp(a.amb, b.amb, t); lights.forEach(l => l.intensity = l.pw * lp); fill.intensity = 25 * lp; back.intensity = 60 * lp;
     // 光路
     const day = low > mo, lv = Math.max(low * sst(0, 1.2, el + .8), mo); road.visible = lv > .05; road.rotation.y = -(day ? az : ma) * Math.PI / 180; road.position.set(0, 0, eye); if (day) mix3(sc, [1, .66, .38], [1, .9, .66], sst(1, 9, el)); else mix3(sc, [.45, .55, .74], [.86, .92, 1], mo); strips.forEach(m => m.userData.alb.color.setRGB(sc.x, sc.y, sc.z));
     boats.forEach(q => { const on = o.night > .2; q.L.forEach(m => { m.userData.id.color.b = on ? 1 : 0; m.userData.alb.color.set(on ? m.k = m.k || '#' + m.userData.alb.color.getHexString() : '#e6e0d0') }); q.R.forEach(m => m.visible = on) }); town.forEach(m => m.visible = o.night > .12);
