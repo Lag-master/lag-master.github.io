@@ -32,7 +32,12 @@ window.SITE = {
 
   // ---- 影音作品（筆電桌面的「影音作品」）。youtube 填影片網址，不公開的影片也可以 ----
   videos: [
-    // { title: '影片標題', desc: '一句說明', youtube: 'https://www.youtube.com/watch?v=xxxxxxxxxxx' }
+    {
+      title: '2023 輔仁大學水上運動會',
+      desc: '輔仁大學影像傳播學系「進階影音節目企劃與製作」課程作品，2023。',
+      youtube: 'https://www.youtube.com/watch?v=RMTmJQGXrEA'
+    }
+    // 新增影片時，在上一個 } 後面加逗號，再複製一段 { ... } 貼在這裡
   ],
 
   // ---- 穿越機影片（點桌上的穿越機後播放，只播第一支）----
