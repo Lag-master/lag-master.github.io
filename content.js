@@ -36,6 +36,11 @@ window.SITE = {
       title: '2023 輔仁大學水上運動會',
       desc: '輔仁大學影像傳播學系「進階影音節目企劃與製作」課程作品，2023。',
       youtube: 'https://www.youtube.com/watch?v=RMTmJQGXrEA'
+    },
+    {
+      title: '一心一意',
+      desc: '輔仁大學影像傳播學系 錄創B班第六組作品，2022。擔任場記與共同剪輯。',
+      youtube: 'https://www.youtube.com/watch?v=xXsUYPmdkko'
     }
     // 新增影片時，在上一個 } 後面加逗號，再複製一段 { ... } 貼在這裡
   ],
