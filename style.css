@@ -146,3 +146,11 @@ button,a.go{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:0
 #todB::before{content:"";box-sizing:border-box;flex:none;width:48px;height:48px;border:2px solid var(--ink);border-radius:50%;background:var(--i) center/25px no-repeat var(--paper);transition:background-color .15s,transform .15s}#todB:hover::before{background-color:var(--sun);transform:translateY(-2px)}#todB[aria-expanded=true]::before{background-color:var(--sun)}#todB:focus-visible::before{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
 @media(min-width:701px){#modes .pick{grid-template-columns:repeat(3,1fr)}#modes{width:min(860px,calc(100vw - 40px));max-width:none}}@media(max-width:700px){#todB::before{width:42px;height:42px;background-size:22px}}#sim.au #race{top:108px}@media(max-width:700px){#sim.au #race{top:330px}#sim.au #acro,#sim.au #again{display:none}}
 @media(min-width:701px){#sim.fpv #place{bottom:118px}}
+
+/* 飛行時的兩個搖桿：十字線加上會動的圓點 */
+.stick,.stick.l,.stick.r{container-type:inline-size;box-sizing:border-box;width:132px;height:132px;top:auto;bottom:34px;left:22px;right:auto;border-radius:50%;background:radial-gradient(#fffaf033 0 66%,#0000 67%)} .stick.r{left:auto;right:22px}
+.stick::before,.stick::after{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--paper);box-shadow:0 0 0 2px var(--ink);pointer-events:none} .stick::after{transform:rotate(90deg);clip-path:polygon(0 -9px,calc(50% - 3px) -9px,calc(50% - 3px) 20px,0 20px,0 -9px,100% -9px,100% 20px,calc(50% + 3px) 20px,calc(50% + 3px) -9px,100% -9px)}
+.stick i{display:block;z-index:1;width:34px;height:34px;margin:-17px;border:2px solid var(--ink);background:var(--sun)}
+#sim.mouse .stick{display:block;width:92px;height:92px;bottom:20px;background:none;pointer-events:none} #sim.mouse .stick.l{left:calc(50% - 118px)} #sim.mouse .stick.r{right:calc(50% - 118px)} #sim.mouse .stick i{width:20px;height:20px;margin:-10px} #sim.mouse .stick span{display:none}
+#sim.mouse.fpv .stick{bottom:9%}
+.stick span{bottom:calc(100% + 4px)}
