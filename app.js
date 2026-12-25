@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import{editor,browser}from'./apps.js?v=1';import{tickets}from'./tickets.js?v=2';import{coast,ground,US}from'./coast.js?v=5';import{cafe,woodTex,WIN,POST,PEND,RW,RD,RC,HOUSE}from'./cafe.js?v=5';import{chessTable}from'./chess-table.js?v=4';import{flight}from'./fly.js?v=4';import{autopilot}from'./auto.js?v=2';import{day}from'./sky.js?v=2';import{chairOf}from'./chair.js?v=2';import{radio}from'./radio.js?v=1';import{slab as woodSlab}from'./slab.js?v=1';import{sound}from'./sound.js?v=1';
+import{editor,browser}from'./apps.js?v=1';import{tickets}from'./tickets.js?v=2';import{coast,ground,US}from'./coast.js?v=5';import{cafe,woodTex,WIN,POST,PEND,RW,RD,RC,HOUSE}from'./cafe.js?v=5';import{chessTable}from'./chess-table.js?v=5';import{flight}from'./fly.js?v=4';import{autopilot}from'./auto.js?v=2';import{day}from'./sky.js?v=3';import{chairOf}from'./chair.js?v=2';import{radio}from'./radio.js?v=1';import{slab as woodSlab}from'./slab.js?v=1';import{sound}from'./sound.js?v=1';
 const $=s=>document.querySelector(s),cv=$('#c'),tag=$('#tag'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---------- 內容都在 content.js ----------
 const SITE=window.SITE,WORKS=SITE.works||[],esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),href=u=>/^(https:|mailto:)/i.test(u||'')?esc(u):'#';
@@ -316,9 +316,9 @@ const OUT3='layout(location=1) out highp vec4 o1;layout(location=2) out highp ve
 let dressed=0;const dress=()=>{for(;dressed<meshes.length;dressed++)meshes[dressed].material=one(meshes[dressed].userData)};
 const sunAt=o=>{const p=sm.p,c=sun.shadow.camera,w=o?110:17;if(o)sun.target.position.set(Math.round(p.x),ground(p.x,p.z),Math.round(p.z));else sun.target.position.set(0,0,0);sun.position.copy(sky.dir).multiplyScalar(o?190:28).add(sun.target.position);sun.target.updateMatrixWorld();if(c.right!==w){Object.assign(c,{left:-w,right:w,top:o?w:15,bottom:o?-w:-13,far:o?460:70});c.updateProjectionMatrix()}};
 const shoot=(t,k,c)=>{swap(k);R.setClearColor(c);R.setRenderTarget(t);R.render(S,cam)};
-// 陰影只在東西有動的時候重算；沒動時每秒約 8 次，剛好夠樹影輕輕搖
-S.matrixWorldAutoUpdate=false;let shT=-1e9,shN=0,shW=0;
-function shade(){const w=sun.shadow.camera.right,desk=mode==='desk',mv=act||lean!==leanTo||f.dirty||rips.length||wr.length||chair.move||egg.t>=0||drone.t>0||drone.h>.01||lamp.at.distanceToSquared(lamp.goal)>1e-5;shN++;if(w!==shW||(desk?mv&&(level<2||shN%2===0):shN%(level?4:2)===0)||last-shT>120*(1+level)){shT=last;shW=w;R.shadowMap.needsUpdate=true}}
+// 陰影只在光線變了、或東西有動的時候重算；白天窗邊有樹影，每秒另外搖 5 次
+S.matrixWorldAutoUpdate=false;let shT=-1e9,shN=0,shW=0,shV=-1;
+function shade(){const w=sun.shadow.camera.right,desk=mode==='desk',mv=act||lean!==leanTo||f.dirty||rips.length||wr.length||chair.move||chess.live||egg.t>=0||drone.t>0||drone.h>.01||lamp.at.distanceToSquared(lamp.goal)>1e-5;shN++;if(w!==shW||sky.ver!==shV||shT<0||(desk||mode==='chess'?mv&&(level<2||shN%2===0):shN%(level?4:2)===0)||last-shT>(sway.visible?200*(1+level):2000)){shT=last;shW=w;shV=sky.ver;R.shadowMap.needsUpdate=true}}
 function draw(){sea.tick(last);sunAt(mode==='sim'&&sm.at==='out');if(mode!=='sim')U.fp.value=0;S.updateMatrixWorld();shade();if(MRT){dress();R.setClearColor(0);R.setRenderTarget(G3);R.render(S,cam)}else{shoot(B,'lit',0xff0000);shoot(A,'alb',0xd5e2d6);shoot(C,'id',0)}R.setRenderTarget(null);R.render(PS,PC)}
 // ---------- 互動 ----------
 let last=performance.now(),slowN=0,slowT=0,ups=0,rate=60,born=1e12,cost=5,tuned=0;
@@ -382,9 +382,9 @@ const tune=()=>{const c=setLv(2);if(c<=10){const a=setLv(0);if(a>10&&a>c*1.25&&s
 let mT='desk',mAt=0;
 const slow=()=>{const n=performance.now(),d=n-slowT;slowT=n;/* 換到飛行或棋桌時負擔不同，畫質已經降過的電腦重新量一次 */if(mode!==mT){mT=mode;mAt=n}else if(mAt&&n-mAt>1500){mAt=0;if(level){cost=bench(1);slowT=performance.now();return}}/* 隔太久是瀏覽器刻意放慢或分頁被蓋住，不算跑不動 */if(document.hidden||n-born<1500||d>700){slowN=0;return}slowN=d>1000/rate*1.25+17?slowN+d:Math.max(0,slowN-d*2);if(slowN>1500&&n-tuned>8000){/* 先量再決定：量起來不慢，就是別的程式在忙，畫質不動 */const c=bench();slowN=0;tuned=n;if(c>1000/rate*.8&&level<4){if(setLv(level+1)>c*.85)setLv(level-1)}else cost=c;slowT=performance.now()}
  /* 降過的話，等你停下來時再量一次，夠力就升回去；最多試三次 */else if(level&&ups<3&&n-tuned>25000&&n-busy>1500&&n-busy<4000&&mode==='desk'&&cost<60){ups++;tune();slowT=performance.now()}};
-// 沒有操作時每秒 30 格就夠；視窗不在最前面時再慢一點。60 以上的螢幕也不會多畫
+// 沒有操作時每秒 20 格就夠；視窗不在最前面時再慢一點。60 以上的螢幕也不會多畫
 let busy=performance.now();for(const e of['pointermove','pointerdown','keydown','wheel','touchmove','focus'])addEventListener(e,()=>busy=performance.now(),{passive:true,capture:true});
-const pace=now=>{const rest=mode==='desk'&&now-busy>4000&&!act&&lean===leanTo&&!chair.move&&!drone.t&&drone.h<.01&&!rips.length;/* 一張要畫 15 毫秒以上就固定每秒 30 格，穩定比忽快忽慢順；更慢的電腦照它畫得動的速度，留一半力氣給瀏覽器 */if(cost>60&&rest)return .5;const top=cost>22?Math.max(3,Math.min(30,850/cost)):cost>15?30:60;return Math.min(top,rest?document.hasFocus()?30:15:60)};
+const pace=now=>{const rest=mode==='desk'&&now-busy>4000&&!act&&lean===leanTo&&!chair.move&&!drone.t&&drone.h<.01&&!rips.length;/* 一張要畫 15 毫秒以上就固定每秒 30 格，穩定比忽快忽慢順；更慢的電腦照它畫得動的速度，留一半力氣給瀏覽器 */if(cost>60&&rest)return .5;const top=cost>22?Math.max(3,Math.min(30,850/cost)):cost>15?30:60;return Math.min(top,rest?document.hasFocus()?20:10:60)};
 function tick(now){requestAnimationFrame(tick);if(R.getContext().isContextLost())return;rate=pace(now);if(now-last<1000/rate-5)return;const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
  if(lean!==leanTo){lean=RM?leanTo:Math.max(0,Math.min(1,lean+(leanTo?1:-1)*dt/.85));dirtyView=3}
  if(lean===1&&leanTo&&!osOn){place();showOS(true)}

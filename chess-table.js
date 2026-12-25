@@ -71,6 +71,8 @@ export function chessTable({ T, mesh, obj, tex, slab, cyl, RM, at }) {
     tap(ray) { if (busy || over || full || !pro.hidden || pos.t !== side) return; const [a, b] = spot(ray), hit = s => targets.filter(m => m.t === s), mine = s => s >= 0 && pos.b[s] * side > 0; let L = hit(b); if (!L.length) L = hit(a); if (L.length) return move(L); const s = mine(a) ? a : mine(b) ? b : -1; from = s === from ? -1 : s; targets = from < 0 ? [] : pos.legal().filter(m => m.f === from); show(); if (from >= 0 && !targets.length) st.textContent = '這個棋子現在不能走'; else say() },
     // 坐到棋盤前的視角；直式螢幕離遠一點、看得更俯
     pose(p, q, t, aspect) { const tall = Math.max(0, Math.min(1, (1.1 - aspect) / .5)), a = .98 + .1 * tall, d = Math.max(3.9 / t, (Q * 8 + 1.7) / (2 * t * aspect) + 1.2); p.set(o.position.x, TOP + Math.sin(a) * d, o.position.z + .1 + Math.cos(a) * d); q.setFromEuler(new T.Euler(-a, 0, 0)) },
-    tick(dt) { const k = RM ? 1 : 1 - Math.exp(-dt * 9); for (const p of pcs) { const m = p.m.position, y = p.y === undefined ? TOP : p.y; if (!p.hop && m.x === p.tx && m.z === p.tz) continue; m.x += (p.tx - m.x) * k; m.z += (p.tz - m.z) * k; const d = Math.hypot(p.tx - m.x, p.tz - m.z); m.y = y + Math.min(.75, d * .7); if (d < .004) { m.set(p.tx, y, p.tz); p.hop = 0 } } }
+    // live：棋子的位置剛變過，陰影要跟著重算
+    live: 0, sum: 0,
+    tick(dt) { let q = pcs.length; for (const p of pcs) q += p.m.position.x * 31 + p.m.position.y * 7 + p.m.position.z; this.live = q === this.sum ? Math.max(0, this.live - 1) : 3; this.sum = q; const k = RM ? 1 : 1 - Math.exp(-dt * 9); for (const p of pcs) { const m = p.m.position, y = p.y === undefined ? TOP : p.y; if (!p.hop && m.x === p.tx && m.z === p.tz) continue; m.x += (p.tx - m.x) * k; m.z += (p.tz - m.z) * k; const d = Math.hypot(p.tx - m.x, p.tz - m.z); m.y = y + Math.min(.75, d * .7); if (d < .004) { m.set(p.tx, y, p.tz); p.hop = 0 } } }
   };
 }

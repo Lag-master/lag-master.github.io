@@ -61,9 +61,10 @@ void main(){vec3 n=normalize(d);float el=degrees(asin(clamp(n.y,-1.,1.))),az=deg
   // 吊燈的光（綠色通道＝暖光，後製時才上色）
   const lights = bulbs.map(([x, y, z, pw = 15, d = 34]) => { const l = new T.PointLight(0x00ff00, 0, d, 1); l.position.set(x, y, z); l.pw = pw; S.add(l); return l }); const fill = new T.PointLight(0x00ff00, 0, 90, 1); fill.position.set(0, 18, 24); S.add(fill); const back = new T.PointLight(0x00ff00, 0, 46, 1); back.position.set(0, 14, 42); S.add(back);
 
-  const o = { h: 16.7, run: !RM, dir: V(.4, .66, .64), night: 0, tide: 0 }, sc = V(), mix3 = (v, a, b, t) => v.set(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
-  let step = -1, shown = -1;
+  const o = { h: 16.7, run: !RM, ver: 0, dir: V(.4, .66, .64), night: 0, tide: 0 }, sc = V(), mix3 = (v, a, b, t) => v.set(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+  let step = -1, late = 0;
   function apply() {
+    o.ver++; late = 0;
     const h = o.h; let i = KF.findIndex(k => k.h > h); if (i < 0) i = KF.length; const a = KF[i - 1], b = KF[i % KF.length], t = (h - a.h) / ((i < KF.length ? b.h : 24) - a.h);
     a.C.forEach((c, k) => mix3(Q.C.value[k], c, b.C[k], t)); mix3(Q.ct.value, a.ct, b.ct, t); mix3(Q.cb.value, a.cb, b.cb, t); mix3(U.uL.value, a.lit, b.lit, t); mix3(U.uS.value, a.shade, b.shade, t);
     const el = track(SUN_EL, h), az = track(SUN_AZ, h), low = sst(13, 7, el) * sst(-4, -1, el); Q.sd.value.copy(aim(az, el)); Q.su.value = low; mix3(Q.sc.value, [1, .62, .36], [1, .86, .6], sst(1, 9, el));
@@ -78,9 +79,10 @@ void main(){vec3 n=normalize(d);float el=degrees(asin(clamp(n.y,-1.,1.))),az=deg
     if (o.onchange) o.onchange()
   }
   o.boats = boats; boats.forEach(q => q.L.forEach(m => m.k = '#' + m.userData.alb.color.getHexString()));
-  o.set = h => { o.h = (h % 24 + 24) % 24; shown = o.h; apply() };
+  o.set = h => { o.h = (h % 24 + 24) % 24; apply() };
   o.label = () => { const m = Math.floor(o.h * 60 / 5) * 5, up = Math.sin((o.h - 6) / 12 * Math.PI * 2) > 0, t = o.tide < .12 ? '退潮' : o.tide > .88 ? '滿潮' : up ? '漲潮中' : '退潮中'; return [NAME.find(n => o.h < n[0])[1], `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, t] };
-  // 日出日落走得慢一點，其他時間快一點；一天大約七分鐘
-  o.tick = (dt, now) => { Q.tm.value = RM ? 0 : now * .001; if (o.run) { const h = o.h, slow = (h > 5 && h < 7.4) || (h > 16.6 && h < 19.2); o.h = (h + dt / (slow ? 32 : 13)) % 24; if (Math.abs(o.h - shown) > .008) { shown = o.h; apply() } } if (!RM) { const b = Math.floor(now / 430) % 3; if (b !== step) { step = b; strips.forEach((m, i) => m.visible = i !== b); town.forEach((m, i) => m.position.y = i === b ? 1.5 : 0) } boats.forEach(q => { q.g.rotation.z = Math.sin(now * .0011 + q.f) * .03 }) } };
+  // 日出日落走得慢一點，其他時間快一點；一天大約十四分鐘。
+  // 光線每變一次，整張畫面的顏色都會跟著變，所以 1.5 秒才走一小步，不要每一格都變
+  o.tick = (dt, now) => { Q.tm.value = RM ? 0 : now * .001; if (o.run) { const h = o.h, slow = (h > 5 && h < 7.4) || (h > 16.6 && h < 19.2); o.h = (h + dt / (slow ? 64 : 26)) % 24; if ((late += dt) > 1.5) apply() } if (!RM) { const b = Math.floor(now / 430) % 3; if (b !== step) { step = b; strips.forEach((m, i) => m.visible = i !== b); town.forEach((m, i) => m.position.y = i === b ? 1.5 : 0) } boats.forEach(q => { q.g.rotation.z = Math.sin(now * .0011 + q.f) * .03 }) } };
   return o;
 }
