@@ -31,6 +31,14 @@ window.SITE = {
   // 其他網址的網站要另外設定才能嵌入，沒設定時會改放 shots 的截圖。
   works: [
     {
+      title: '空間求助系統',
+      desc: '攝影棚、錄音間和教室遇到問題，掃門口的 QR code 就能求助。辦公電腦立刻變紅響鈴，按「我去處理」，現場也看得到有人要來了。資料皆為虛構，手機頁和辦公頁都能操作。',
+      tags: ['Google Apps Script', 'Google 試算表'],
+      year: '2026',
+      link: 'https://lag-master.github.io/Space-Help-Request-System/',
+      shots: [{ img: 'img/space-help.jpg', text: '手機送出求助，辦公頁立刻變紅' }]
+    },
+    {
       title: '遠距教學評核查詢系統',
       desc: '讓各學院自己查到遠距課程的評核結果、意見和公告。管理員上傳評核表、直接在網頁上修改，系統會自動算出免評期限和獎勵資格。資料皆為虛構，每個畫面都能操作。',
       tags: ['Google Apps Script', 'Google 試算表'],
