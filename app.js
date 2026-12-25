@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import{editor,browser}from'./apps.js?v=1';import{tickets}from'./tickets.js?v=2';import{coast,ground,US}from'./coast.js?v=4';import{cafe,woodTex,WIN,POST,PEND,RW,RD,RC,HOUSE}from'./cafe.js?v=5';import{chessTable}from'./chess-table.js?v=4';import{flight}from'./fly.js?v=3';import{autopilot}from'./auto.js?v=1';import{day}from'./sky.js?v=2';import{chairOf}from'./chair.js?v=2';import{radio}from'./radio.js?v=1';import{slab as woodSlab}from'./slab.js?v=1';import{sound}from'./sound.js?v=1';
+import{editor,browser}from'./apps.js?v=1';import{tickets}from'./tickets.js?v=2';import{coast,ground,US}from'./coast.js?v=5';import{cafe,woodTex,WIN,POST,PEND,RW,RD,RC,HOUSE}from'./cafe.js?v=5';import{chessTable}from'./chess-table.js?v=4';import{flight}from'./fly.js?v=4';import{autopilot}from'./auto.js?v=2';import{day}from'./sky.js?v=2';import{chairOf}from'./chair.js?v=2';import{radio}from'./radio.js?v=1';import{slab as woodSlab}from'./slab.js?v=1';import{sound}from'./sound.js?v=1';
 const $=s=>document.querySelector(s),cv=$('#c'),tag=$('#tag'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---------- 內容都在 content.js ----------
 const SITE=window.SITE,WORKS=SITE.works||[],esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),href=u=>/^(https:|mailto:)/i.test(u||'')?esc(u):'#';
@@ -19,11 +19,11 @@ const S=new T.Scene(),cam=new T.PerspectiveCamera(46,1,.6,9000),SUN=new T.Vector
 const sun=new T.DirectionalLight(0xff0000,2.3);sun.position.copy(SUN).multiplyScalar(24);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-.003;sun.shadow.normalBias=.06;Object.assign(sun.shadow.camera,{left:-16,right:16,top:15,bottom:-13,near:1,far:60});const amb=new T.AmbientLight(0xff0000,.76);S.add(sun,sun.target,amb);
 // 一格畫素佔幾個螢幕點：越小越清楚；跑不動時會自動放大一級
 const dpr=()=>devicePixelRatio||1;let level=0,kpx=1,px=1;
-// 4K 這類超大螢幕最多只畫約 420 萬格，不然顯示卡會吃不消
-const fit0=()=>{kpx=Math.max(1,Math.round((innerWidth<900?1.15:1)*dpr()));while(innerWidth*innerHeight*(dpr()/kpx)**2>4.2e6)kpx++;if(level)kpx=Math.max(kpx+1,Math.round(dpr()*[1,1.5,2,3,3][level]));px=kpx/dpr()};fit0();
+// 每一級最多畫幾格（0 是最清楚）；一格最多佔 2 個 CSS 像素，最省的兩級放寬到 3
+const CELLS=[4.2e6,1.05e6,.6e6,.42e6,.24e6],fit0=()=>{kpx=Math.max(1,Math.round((innerWidth<900?1.15:1)*dpr()));while(innerWidth*innerHeight*(dpr()/kpx)**2>CELLS[level]&&(!level||(kpx+1)/dpr()<=(level>2?3:2)+.01))kpx++;px=kpx/dpr()};fit0();
 const lit=new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide});
 // 沒有貼圖的表面也有細紋：大片色差加上細顆粒，太遠看不清楚時自動淡掉
-const grain=(m,fq,am)=>{m.userData.dt={value:new T.Vector2(fq,am)};m.onBeforeCompile=s=>{s.uniforms.dt=m.userData.dt;s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');s.fragmentShader='varying vec3 vO;uniform vec2 dt;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float w=length(fwidth(vO))*dt.x,a=n3(vO*dt.x*.11+3.)*.55+n3(vO*dt.x*.3)*.45,b=n3(vO*dt.x)*.6+n3(vO*dt.x*2.3)*.4;diffuseColor.rgb*=1.+dt.y*((a-.5)*1.1+(b-.5)*1.5*clamp(1.25-w,0.,1.));}')}};
+const grain=(m,fq,am)=>{m.userData.dt={value:new T.Vector2(fq,am)};m.onBeforeCompile=s=>{s.uniforms.dt=m.userData.dt;s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');s.fragmentShader='varying vec3 vO;uniform vec2 dt;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float w=length(fwidth(vO))*dt.x,a=n3(vO*dt.x*.11+3.)*.55+n3(vO*dt.x*.3)*.45,b=.5;if(w<1.25)b=n3(vO*dt.x)*.6+n3(vO*dt.x*2.3)*.4;diffuseColor.rgb*=1.+dt.y*((a-.5)*1.1+(b-.5)*1.5*clamp(1.25-w,0.,1.));}')}};
 const meshes=[],roots=[];let nObj=1;const mob=innerWidth<innerHeight*1.02;
 function mesh(root,geo,col,part=0,o={}){
   const m=new T.Mesh(geo);m.castShadow=o.cast!==false;m.receiveShadow=true;
@@ -38,9 +38,9 @@ const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=
 const plane=(w,d)=>{const g=new T.PlaneGeometry(w,d);g.rotateX(-Math.PI/2);return g};
 // 花帔鋪的範圍（1 單位約 6.5 公分）：左右平鋪在吧檯上，只有前緣垂下
 const TB={x:8.3,z0:-4.3,z1:4.8},OV=2.1;
-const room=cafe({T,S,mesh,tex});
+const pause=()=>new Promise(r=>setTimeout(r));await pause();const room=cafe({T,S,mesh,tex});await pause();
 // 原木桌：沿著窗口從左牆到右牆的一整片自然邊厚木，形狀和木紋在 slab.js
-const BAR={x:RW-.2,z0:-5.3,y:-.04},desk=new T.Group();desk.userData={id:1,df:9};S.add(desk);const LEG=woodSlab({T,desk,mesh,tex,BAR,TB,big:innerWidth>900}).legs;
+const BAR={x:RW-.2,z0:-5.3,y:-.04},desk=new T.Group();desk.userData={id:1,df:9};S.add(desk);const LEG=woodSlab({T,desk,mesh,tex,BAR,TB,big:innerWidth>900}).legs;await pause();
 let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
 // （木凳先拿掉，只留你坐的那張椅子）
 // 黑白格紋：經線和緯線一上一下斜織，近看看得到每條紗線
@@ -174,7 +174,7 @@ const lamp={on:true,pts:[]};{const[E,H]=mob?[[5.35,5.25,-4],[2.75,8.2,-1]]:[[8.9
 // 棋盤放在吧檯右邊的座位
 const chess=chessTable({T,mesh,obj,tex,slab,cyl,RM,at:[13.6,.7]});
 for(const g of roots){const b=new T.Box3().setFromObject(g);Object.assign(g.userData,{rad:Math.min(2.2,(b.max.x-b.min.x+b.max.z-b.min.z)/4),rd:0,sl:0,fix:g===lap.g||g===lamp.g||g===chess.g})}
-const sea=coast({T,S,mesh,tex,RM,HOUSE}),fly=flight({T,S,mesh,tex,SITE,esc,sea,restart:()=>respawn(),leave:()=>stopSim(),onmode:m=>{setAuto(false);$('#auto').hidden=m!=='free'}}),auto=autopilot({T,places:fly.places});
+await pause();const sea=await coast({T,S,mesh,tex,RM,HOUSE}),fly=flight({T,S,mesh,tex,SITE,esc,sea,restart:()=>respawn(),leave:()=>stopSim(),onmode:m=>{setAuto(false);$('#auto').hidden=m!=='free'}}),auto=autopilot({T,places:fly.places});
 // 自動導覽：碰到按鍵、搖桿、遙控器，或點一下畫面，就交還給玩家
 const setAuto=(v,tr)=>{const a=$('#auto'),b=$('#trick');if(v){if(sm.acro)$('#acro').click();if(sm.wet||sm.flip>.6)respawn();auto.tricks=tr;auto.start(sm)}else auto.stop();a.setAttribute('aria-pressed',v);b.hidden=!v;b.setAttribute('aria-pressed',auto.tricks);fly.auto=v;simEl.classList.toggle('au',v);if(!v){$('#split').hidden=true;sm.said=''}};
 $('#auto').onclick=e=>{setAuto(!auto.on,!RM);e.currentTarget.blur()};$('#trick').onclick=e=>{auto.tricks=!auto.tricks;e.currentTarget.setAttribute('aria-pressed',auto.tricks);e.currentTarget.blur()};$('#goAuto').onclick=()=>{fly.free();setAuto(true,!RM)};
@@ -309,17 +309,19 @@ function osd(dt){U.fp.value=sm.fpv?1:0;U.nz.value=Math.max(0,U.nz.value-dt*1.5);
  q('.b',`${v.toFixed(1)}V`);q('.t',`${String(n/60|0).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`);q('.m',auto.on?'自動':sm.acro?'手動':sm.rc?'自穩':'輕鬆飛');q('.h',`${Math.max(0,al*m).toFixed(1)} 公尺`);q('.s',`${Math.round(sp)} km/h`);q('.d',`${ar} 起飛點 ${Math.round(di)} 公尺`)}
 const swap=k=>{for(const m of meshes)m.material=k==='lit'?lit:m.userData[k]};
 // 顏色、光影、輪廓編號一次畫完，分別寫進三張圖；顏色和編號的 Color 物件是共用的，別處改了這裡就跟著變
+// 點光源的算式和 three.js 相同，只是省掉用不到的步驟；沒亮或照不到的燈直接跳過
+const LIT=T.ShaderChunk.lights_fragment_begin.replace(/getPointLightInfo\([^;]*;[\s\S]*?RE_Direct\([^;]*;/,'pV=pointLight.position-geometryPosition;pD=dot(pV,pV);pQ=pD/(pointLight.distance*pointLight.distance);if(pQ<1.&&pointLight.color.g+pointLight.color.b>0.){pI=inversesqrt(pD);pQ=1.-pQ*pQ;pS+=pointLight.color*(max(dot(geometryNormal,pV)*pI,0.)*pQ*pQ*(pointLight.decay>1.?pI*sqrt(pI):pI));}').replace('PointLight pointLight;','PointLight pointLight;vec3 pV,pS=vec3(0.);float pD,pQ,pI;').replace(/(PointLight pointLight;[\s\S]*?#pragma unroll_loop_end)/,'$1\nreflectedLight.directDiffuse+=pS*RECIPROCAL_PI*material.diffuseColor;');
 const OUT3='layout(location=1) out highp vec4 o1;layout(location=2) out highp vec4 o2;uniform vec3 idc;\n',one=d=>{if(d.one)return d.one;const a=d.alb,idc={value:d.id.color};if(a.isShaderMaterial){a.uniforms.idc=idc;a.fragmentShader=OUT3+a.fragmentShader.replace(/\}\s*$/,'o1=vec4(0.,0.,0.,1.);o2=vec4(idc,1.);}');a.needsUpdate=true;return d.one=a}
- const m=new T.MeshLambertMaterial({map:a.map,side:a.side,vertexColors:a.vertexColors,polygonOffset:a.polygonOffset,polygonOffsetFactor:a.polygonOffsetFactor,polygonOffsetUnits:a.polygonOffsetUnits}),gr=!!a.userData.dt;m.color=a.color;m.onBeforeCompile=s=>{if(gr)a.onBeforeCompile(s);s.uniforms.idc=idc;s.fragmentShader=OUT3+s.fragmentShader.replace('#include <lights_lambert_fragment>','vec3 al=diffuseColor.rgb;diffuseColor.rgb=vec3(1.);\n#include <lights_lambert_fragment>').replace('#include <opaque_fragment>','gl_FragColor=vec4(al,1.);o1=vec4(outgoingLight,1.);o2=vec4(idc,1.);')};m.customProgramCacheKey=()=>'one'+gr;return d.one=m};
+ const m=new T.MeshLambertMaterial({map:a.map,side:a.side,vertexColors:a.vertexColors,polygonOffset:a.polygonOffset,polygonOffsetFactor:a.polygonOffsetFactor,polygonOffsetUnits:a.polygonOffsetUnits}),gr=!!a.userData.dt;m.color=a.color;m.onBeforeCompile=s=>{if(gr)a.onBeforeCompile(s);s.uniforms.idc=idc;s.fragmentShader=OUT3+s.fragmentShader.replace('#include <lights_lambert_fragment>','vec3 al=diffuseColor.rgb;diffuseColor.rgb=vec3(1.);\n#include <lights_lambert_fragment>').replace('#include <lights_fragment_begin>',LIT).replace('#include <opaque_fragment>','gl_FragColor=vec4(al,1.);o1=vec4(outgoingLight,1.);o2=vec4(idc,1.);')};m.customProgramCacheKey=()=>'one'+gr;return d.one=m};
 let dressed=0;const dress=()=>{for(;dressed<meshes.length;dressed++)meshes[dressed].material=one(meshes[dressed].userData)};
 const sunAt=o=>{const p=sm.p,c=sun.shadow.camera,w=o?110:17;if(o)sun.target.position.set(Math.round(p.x),ground(p.x,p.z),Math.round(p.z));else sun.target.position.set(0,0,0);sun.position.copy(sky.dir).multiplyScalar(o?190:28).add(sun.target.position);sun.target.updateMatrixWorld();if(c.right!==w){Object.assign(c,{left:-w,right:w,top:o?w:15,bottom:o?-w:-13,far:o?460:70});c.updateProjectionMatrix()}};
 const shoot=(t,k,c)=>{swap(k);R.setClearColor(c);R.setRenderTarget(t);R.render(S,cam)};
 // 陰影只在東西有動的時候重算；沒動時每秒約 8 次，剛好夠樹影輕輕搖
 S.matrixWorldAutoUpdate=false;let shT=-1e9,shN=0,shW=0;
-function shade(){const w=sun.shadow.camera.right,desk=mode==='desk',mv=act||lean!==leanTo||f.dirty||rips.length||wr.length||chair.move||egg.t>=0||drone.t>0||drone.h>.01||lamp.at.distanceToSquared(lamp.goal)>1e-5;shN++;if(w!==shW||(desk?mv&&level<2:shN%(level?4:2)===0)||last-shT>120*(1+level)){shT=last;shW=w;R.shadowMap.needsUpdate=true}}
+function shade(){const w=sun.shadow.camera.right,desk=mode==='desk',mv=act||lean!==leanTo||f.dirty||rips.length||wr.length||chair.move||egg.t>=0||drone.t>0||drone.h>.01||lamp.at.distanceToSquared(lamp.goal)>1e-5;shN++;if(w!==shW||(desk?mv&&(level<2||shN%2===0):shN%(level?4:2)===0)||last-shT>120*(1+level)){shT=last;shW=w;R.shadowMap.needsUpdate=true}}
 function draw(){sea.tick(last);sunAt(mode==='sim'&&sm.at==='out');if(mode!=='sim')U.fp.value=0;S.updateMatrixWorld();shade();if(MRT){dress();R.setClearColor(0);R.setRenderTarget(G3);R.render(S,cam)}else{shoot(B,'lit',0xff0000);shoot(A,'alb',0xd5e2d6);shoot(C,'id',0)}R.setRenderTarget(null);R.render(PS,PC)}
 // ---------- 互動 ----------
-let last=performance.now(),slowN=0,slowT=0,late=0,good=0,ups=0,rate=60,born=1e12;
+let last=performance.now(),slowN=0,slowT=0,ups=0,rate=60,born=1e12,cost=5,tuned=0;
 const ray=new T.Raycaster(),nd=new T.Vector2(9,9),flat=new T.Plane(new T.Vector3(0,1,0),0),hi=new T.Plane(new T.Vector3(0,1,0),-.5),ptr={x:0,y:0,in:false,mouse:!touch};let act=null,held=null,hov=null,over='',hint=touch;
 const flip=$('#flip'),setOpen=o=>{f.open=o;if(!o)setEgg(false);flip.textContent=o?'蓋回桌角':'掀開桌角'};
 flip.onclick=()=>{hint=false;if(f.open)setOpen(false);else{setOpen(true);f.gx=f.cx-5.75;f.gz=f.cz-7.55;look.tx=touch?.75:.8;look.ty=touch?-.7:-.6}};
@@ -373,12 +375,16 @@ addEventListener('keydown',e=>{if(mode==='desk'&&!leanTo&&!chair.move&&/^Arrow(L
 if(touch)$('#tip').textContent='滑動畫面可以左右看，右邊有一盤棋。';
 // ---------- 每一格 ----------
 const snd=sound({$});
-// 跑不動時一級一級降：先把畫素放大，再降低更新速度；最後一級只在你操作時才動
-const lower=(n=1)=>{level=Math.min(4,level+n);slowN=late=good=0;fit0();size();document.documentElement.dataset.level=level};
-const slow=()=>{const n=performance.now(),d=n-slowT;slowT=n;/* 視窗沒在用時瀏覽器會刻意放慢，不算跑不動 */if(document.hidden||!document.hasFocus()||n-born<2500||level>3){slowN=late=0;return}const lim=1000/rate*1.25+17;if(d>250){if(++late>2)lower(2);return}late=Math.max(0,late-.3);slowN=d>lim?slowN+d:Math.max(0,slowN-d*2);if(slowN>1500)return lower();/* 只是一時卡住的話，順了 12 秒就升回一級；最多試兩次 */good=d<lim?good+d:0;if(good>12000&&level&&ups<2){ups++;lower(-1)}};
+// 畫質 0 最清楚、4 最省。先用輕畫質實際畫幾張計時，電腦夠力才往上加；之後只有真的量到太慢才降
+const gpx=new Uint8Array(4),bench=(n=4)=>{const gl=R.getContext(),t0=performance.now(),k=soft?1:4;/* 一次畫幾張再等結果，才不會把等待時間也算進去 */let b=1e9;for(let i=0;i<=n;i++){const s=performance.now();for(let j=k;j--;){shT=-1e9;draw()}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,gpx);const d=(performance.now()-s)/k;if(i||!n)b=Math.min(b,d);if(performance.now()-t0>250){b=Math.min(b,d);break}}return b};
+const setLv=(v,n)=>{level=v;fit0();size();document.documentElement.dataset.level=v;return cost=bench(n)};
+const tune=()=>{const c=setLv(2);if(c<=10){const a=setLv(0);if(a>10&&a>c*1.25&&setLv(1)>10)setLv(2)}/* 降了也沒變快，表示慢的是處理器，就不要白白把畫面變粗 */else if(c>15){const a=setLv(3);if(a>c*.85)setLv(2);else if(a>26)setLv(4)}slowN=0;tuned=performance.now();document.documentElement.dataset.cost=cost.toFixed(1)};
+let mT='desk',mAt=0;
+const slow=()=>{const n=performance.now(),d=n-slowT;slowT=n;/* 換到飛行或棋桌時負擔不同，畫質已經降過的電腦重新量一次 */if(mode!==mT){mT=mode;mAt=n}else if(mAt&&n-mAt>1500){mAt=0;if(level){cost=bench(1);slowT=performance.now();return}}/* 隔太久是瀏覽器刻意放慢或分頁被蓋住，不算跑不動 */if(document.hidden||n-born<1500||d>700){slowN=0;return}slowN=d>1000/rate*1.25+17?slowN+d:Math.max(0,slowN-d*2);if(slowN>1500&&n-tuned>8000){/* 先量再決定：量起來不慢，就是別的程式在忙，畫質不動 */const c=bench();slowN=0;tuned=n;if(c>1000/rate*.8&&level<4){if(setLv(level+1)>c*.85)setLv(level-1)}else cost=c;slowT=performance.now()}
+ /* 降過的話，等你停下來時再量一次，夠力就升回去；最多試三次 */else if(level&&ups<3&&n-tuned>25000&&n-busy>1500&&n-busy<4000&&mode==='desk'&&cost<60){ups++;tune();slowT=performance.now()}};
 // 沒有操作時每秒 30 格就夠；視窗不在最前面時再慢一點。60 以上的螢幕也不會多畫
 let busy=performance.now();for(const e of['pointermove','pointerdown','keydown','wheel','touchmove','focus'])addEventListener(e,()=>busy=performance.now(),{passive:true,capture:true});
-const pace=now=>{const rest=mode==='desk'&&now-busy>4000&&!act&&lean===leanTo&&!chair.move&&!drone.t&&drone.h<.01&&!rips.length;if(level>3)return mode==='desk'&&now-busy>4000?.5:mode==='sim'?8:4;const r=rest?document.hasFocus()?30:15:60;return level>2?Math.min(r,20):r};
+const pace=now=>{const rest=mode==='desk'&&now-busy>4000&&!act&&lean===leanTo&&!chair.move&&!drone.t&&drone.h<.01&&!rips.length;/* 一張要畫 15 毫秒以上就固定每秒 30 格，穩定比忽快忽慢順；更慢的電腦照它畫得動的速度，留一半力氣給瀏覽器 */if(cost>60&&rest)return .5;const top=cost>22?Math.max(3,Math.min(30,850/cost)):cost>15?30:60;return Math.min(top,rest?document.hasFocus()?30:15:60)};
 function tick(now){requestAnimationFrame(tick);if(R.getContext().isContextLost())return;rate=pace(now);if(now-last<1000/rate-5)return;const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
  if(lean!==leanTo){lean=RM?leanTo:Math.max(0,Math.min(1,lean+(leanTo?1:-1)*dt/.85));dirtyView=3}
  if(lean===1&&leanTo&&!osOn){place();showOS(true)}
@@ -418,6 +424,6 @@ const chop=m=>{const g=m.geometry,P=g.attributes.position,I=g.index,N=(I||P).cou
 meshes.slice().forEach(chop);
 loose().forEach(g=>keep(g.userData));size();
 // 沒有顯示卡可用時（瀏覽器關掉圖形加速），一開始就用最省的畫質
-{const gl=R.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');if(e&&/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)))lower(4)}
+const soft=(()=>{const gl=R.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');return!!e&&/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(e.UNMASKED_RENDERER_WEBGL))})();if(soft){level=4;fit0();size()}
 // 先在背景準備好材質和貼圖再開始畫，避免一打開就停住
-(async()=>{const rest=()=>new Promise(r=>setTimeout(r)),maps=new Set();try{S.updateMatrixWorld();place();if(MRT){dress();R.setRenderTarget(G3);const c=R.compileAsync(S,cam);R.setRenderTarget(null);await c}for(const m of meshes)if(m.userData.alb.map)maps.add(m.userData.alb.map);let t=performance.now();for(const m of maps){R.initTexture(m);if(performance.now()-t>12){await rest();t=performance.now()}}}catch(e){console.warn(e)}last=born=performance.now();requestAnimationFrame(tick)})();
+(async()=>{const rest=()=>new Promise(r=>setTimeout(r)),maps=new Set();try{S.updateMatrixWorld();place();if(MRT){dress();R.setRenderTarget(G3);const c=R.compileAsync(S,cam);R.setRenderTarget(null);await c}await sea.ready;for(const m of meshes)if(m.userData.alb.map)maps.add(m.userData.alb.map);let t=performance.now();for(const m of maps){R.initTexture(m);if(performance.now()-t>12){await rest();t=performance.now()}}last=performance.now();draw();await rest();if(soft){setLv(4,1);tuned=performance.now()}else tune();}catch(e){console.warn(e)}{const d=document.documentElement.classList;d.add('ready');setTimeout(()=>d.remove('loading','ready'),700)}last=born=performance.now();requestAnimationFrame(tick)})();

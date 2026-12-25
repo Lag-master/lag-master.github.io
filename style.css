@@ -154,3 +154,7 @@ button,a.go{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:0
 #sim.mouse .stick{display:block;width:92px;height:92px;bottom:20px;background:none;pointer-events:none} #sim.mouse .stick.l{left:calc(50% - 118px)} #sim.mouse .stick.r{right:calc(50% - 118px)} #sim.mouse .stick i{width:20px;height:20px;margin:-10px} #sim.mouse .stick span{display:none}
 #sim.mouse.fpv .stick{bottom:9%}
 .stick span{bottom:calc(100% + 4px)}
+/* 開場的底圖：動畫只用 transform，程式忙的時候也不會停住 */
+#load{display:none}.loading #load{position:fixed;inset:0;z-index:8;display:grid;place-items:end center;padding:0 0 11vh;background:#f0b699 url(img/load.jpg?v=1) center/cover;image-rendering:pixelated;transition:opacity .5s}.loading.ready #load{opacity:0;pointer-events:none}
+#load p{margin:0;padding:9px 20px 13px;position:relative;overflow:hidden;background:#fffaf0;border:2px solid #2b2430;border-radius:8px;font-weight:600}#load i{position:absolute;left:0;bottom:0;width:40%;height:4px;background:#f2c14e;animation:load 1.3s ease-in-out infinite alternate}@keyframes load{to{transform:translateX(150%)}}
+@media(prefers-reduced-motion:reduce){#load i{animation:none;width:100%}}

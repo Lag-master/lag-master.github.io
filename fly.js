@@ -1,5 +1,5 @@
 // 兩種飛法：競賽（框門、倒數、計時、排名）與自由探索（經過景點時跳出介紹）
-import { ground, wet, SEA, US, OY, OZ } from './coast.js?v=4';
+import { ground, wet, SEA, US, OY, OZ } from './coast.js?v=5';
 
 // 景點的位置（和 coast.js 一樣用縮小的座標：x、y、z、半徑）；名稱和介紹寫在 content.js 的 places
 const SPOT = { cafe: [0, 8, -8, 16], tank: [-58, -12, -112, 30], rails: [22, -20, -134, 28], bunker: [150, 18, -186, 38], granite: [104, -20, -176, 26], reef: [-160, -20, -144, 34], woods: [-128, -2, -52, 36], islands: [-24, -4, -268, 46], hill: [72, 34, 160, 44], village: [-148, 6, 92, 48] };

@@ -1,38 +1,28 @@
 // 窗外的海岸：參考金門歐厝沙灘（沉睡戰車、軌條砦、防風林、花崗岩岬角），圍成一座可以繞著飛的島
 import { facade } from './facade.js?v=1';
 import { solids } from './touch.js?v=1';
-const sst = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
+import { sst, SEA, X, Z0, Z1, SX, SZ, deep, shore, dist, HILL, top, ground, rgb, grid, LAND, WATER, landPix, seaPix } from './land.js?v=1';
 // 這個檔案裡的座標是縮小的，最後整座島放大 US 倍，戰車才會是真車的大小（1 單位 6.5 公分，車身約 5.3 公尺）
 export const US = 2.1, OY = -10.24, OZ = -13.74;
-const SEA = -28;
-// 島的輪廓：前面是沙灘和岬角，兩側和後面是一圈弧形海岸；dist 是離水邊多遠，海裡是負的
-const shore = x => -150 - 58 * sst(60, 250, -x) - 66 * sst(70, 150, x) + 4 * Math.sin(x * .031) + 2 * Math.sin(x * .083 + 1);
-const dist = (x, z) => { const q = Math.max(0, z - 10), a = Math.atan2(q, x), r = Math.hypot(x / 300, q / 250) * (1 + .05 * Math.sin(a * 3 + 1) + .035 * Math.sin(a * 7)), A = z - shore(x), B = (1 - r) * 275 + 7 * Math.sin(z * .05) * sst(120, 260, Math.abs(x)), h = Math.max(30 - Math.abs(A - B), 0) / 30; return Math.min(A, B) - h * h * 7.5 };
-const HILL = [72, 160], top = (x, z) => 40 * Math.exp(-(((x - HILL[0]) / 62) ** 2) - (((z - HILL[1]) / 46) ** 2));
-// 咖啡廳蓋在小丘上，前坡剛好藏在窗台的視線下面
-const yard = (x, z) => 11.2 * (1 - sst(0, 24, Math.hypot(Math.max(0, Math.abs(x) - 26), Math.max(0, -6 - z, z - 36))));
-const ground = (x, z) => {
-  const d = dist(x, z); let y = d < 0 ? SEA + Math.max(d * .1, -12) : SEA + 4 * Math.min(1, d / 70) + 12 * sst(70, 104, d);
-  y += 1.5 * Math.sin(x * .087 + Math.sin(z * .05) * 2) * sst(74, 96, d) * sst(40, 70, Math.hypot(x, z - 12));
-  y += 31 * Math.exp(-(((x - 172) / 46) ** 2) - (((z + 178) / 52) ** 2)) * sst(-6, 26, d) + 2.2 * Math.sin(x * .16) * Math.sin(z * .13) * sst(100, 140, x) * sst(0, 20, d);
-  // 戰車陷進去時擠起來的沙
-  y += 2.6 * Math.exp(-(((x + 60) / 17) ** 2) - (((z + 99) / 4.5) ** 2)) + 1.5 * Math.exp(-(((x + 84) / 6) ** 2) - (((z + 108) / 9) ** 2));
-  return y + top(x, z) * sst(20, 60, d) + yard(x, z) * sst(60, 100, d);
-};
+// 沙灘和海面的貼圖交給背景執行緒算，一載入就開始；亂數從固定的位置接下去，島上的東西才會每次都長在同一個地方
+const small = innerWidth < 900, SD = { from: 1761358208, big: 2088295839, small: 530205556 }, rest = () => new Promise(r => setTimeout(r));
+const pix = (() => { const out = {}, got = {}, slow = async (g, k) => { let t = performance.now(), r; while (!(r = g.next()).done) if (performance.now() - t > 12) { await rest(); t = performance.now() } got[k](r.value[0]) }; for (const k of ['sea', 'land']) out[k] = new Promise(r => got[k] = r); let fell = false; const self = () => { if (fell) return; fell = true; slow(seaPix(), 'sea').then(() => slow(landPix(small, SD.from), 'land')) };
+  try { const w = new Worker(new URL('./paint.js?v=1', import.meta.url), { type: 'module' }); w.onmessage = e => { if (e.data.sea) got.sea(e.data.sea); else { got.land(e.data.land); w.terminate() } }; w.onerror = e => { e.preventDefault(); self() }; w.postMessage({ small, sd: SD.from }) } catch (e) { self() } return out })();
 // 給其他檔案用的是放大後的座標
 const seaW = OY + US * SEA, groundW = (x, z) => OY + US * ground(x / US, (z - OZ) / US), wet = (x, z) => dist(x, z) < 0;
 export { seaW as SEA, groundW as ground, wet };
 
-export function coast({ T, S, mesh, tex, RM, HOUSE }) {
+export async function coast({ T, S, mesh, tex, RM, HOUSE }) {
   let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, v = (x, y, z) => new T.Vector3(x, y, z);
   const isle = new T.Group(); isle.scale.setScalar(US); isle.position.set(0, OY, OZ); S.add(isle); const W = new T.Group(); W.userData = { id: 0 }; isle.add(W);
   const merge = list => { const p = [], n = []; for (let g of list) { g = g.index ? g.toNonIndexed() : g; p.push(g.attributes.position.array); n.push(g.attributes.normal.array) } const join = a => { const o = new Float32Array(a.reduce((s, q) => s + q.length, 0)); let i = 0; for (const q of a) { o.set(q, i); i += q.length } return o }, g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(join(p), 3)); g.setAttribute('normal', new T.BufferAttribute(join(n), 3)); return g };
   const flatG = (w, d) => { const g = new T.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); return g };
-  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  // 貼圖先鋪底色，背景算好再換上
+  const wait = [], later = ([w, h], base, k) => { let c; const t = tex(w, h, g => { c = g; g.fillStyle = base; g.fillRect(0, 0, w, h) }); wait.push(pix[k].then(d => { c.putImageData(new ImageData(d, w, h), 0, 0); t.needsUpdate = true })); return t };
 
   const sol = solids(T, { US, OY, OZ });
   // 材質：把斑駁的顏色依面的方向貼上去，近看有鏽、藤壺、裂紋，遠看是一整片色調
-  const small = innerWidth < 900, skin = (g, s) => { g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position.array, uv = new Float32Array(p.length / 3 * 2); for (let i = 0, k = 0; i < p.length; i += 9, k += 6) { const a = p[i + 3] - p[i], b = p[i + 4] - p[i + 1], c = p[i + 5] - p[i + 2], d = p[i + 6] - p[i], e = p[i + 7] - p[i + 1], f = p[i + 8] - p[i + 2], nx = Math.abs(b * f - c * e), ny = Math.abs(c * d - a * f), nz = Math.abs(a * e - b * d), [U, V] = ny > nx && ny > nz ? [0, 2] : nx > nz ? [2, 1] : [0, 1]; for (let q = 0; q < 3; q++) { uv[k + q * 2] = p[i + q * 3 + U] / s; uv[k + q * 2 + 1] = p[i + q * 3 + V] / s } } g.setAttribute('uv', new T.BufferAttribute(uv, 2)); return g };
+  const skin = (g, s) => { g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position.array, uv = new Float32Array(p.length / 3 * 2); for (let i = 0, k = 0; i < p.length; i += 9, k += 6) { const a = p[i + 3] - p[i], b = p[i + 4] - p[i + 1], c = p[i + 5] - p[i + 2], d = p[i + 6] - p[i], e = p[i + 7] - p[i + 1], f = p[i + 8] - p[i + 2], nx = Math.abs(b * f - c * e), ny = Math.abs(c * d - a * f), nz = Math.abs(a * e - b * d), [U, V] = ny > nx && ny > nz ? [0, 2] : nx > nz ? [2, 1] : [0, 1]; for (let q = 0; q < 3; q++) { uv[k + q * 2] = p[i + q * 3 + U] / s; uv[k + q * 2 + 1] = p[i + q * 3 + V] / s } } g.setAttribute('uv', new T.BufferAttribute(uv, 2)); return g };
   const flatN = g => { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); return g };
   const grain = (base, L, more) => { const t = tex(1024, 1024, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (const [c, n, a, b, q = 1] of L) { g.fillStyle = c; for (let i = 0; i < n; i++) { const x = rnd() * w, y = rnd() * h, r = a + (b - a) * rnd() ** 2, o = rnd() * 3; for (const X of x < r * 2 ? [x, x + w] : x > w - r * 2 ? [x, x - w] : [x]) for (const Y of y < r * 2 ? [y, y + h] : y > h - r * 2 ? [y, y - h] : [y]) { g.beginPath(); g.ellipse(X, Y, r, r * q * (.6 + .4 * Math.sin(o * 5) ** 2), o, 0, 7); g.fill() } } } if (more) more(g, w, h) }); t.wrapS = t.wrapT = T.RepeatWrapping; return t };
   const crack = (c, n, L, w0) => (g, w, h) => { g.strokeStyle = c; g.lineWidth = w0; for (let i = 0; i < n; i++) { let x = rnd() * w, y = rnd() * h, a = rnd() * 6; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < L; k++) { a += (rnd() - .5) * 1.1; x += Math.cos(a) * 26; y += Math.sin(a) * 26; g.lineTo(x, y) } g.stroke() } };
@@ -41,39 +31,29 @@ export function coast({ T, S, mesh, tex, RM, HOUSE }) {
   const RUST = grain('#71503e', [['#5b3f33', 160, 12, 60], ['#8d5c3e', 130, 8, 40], ['#a56b42', 60, 4, 18], ['#3f2f2a', 700, 2, 6], ['#a4937e', 320, 1.5, 5]]);
   const GRAN = grain('#d0b299', [['#bf9f88', 90, 30, 110], ['#e2c9ad', 80, 24, 90], ['#a98b7b', 420, 2, 8], ['#efdcc3', 420, 2, 7], ['#8d7469', 260, 1.5, 5]], crack('#94796d', 16, 16, 4));
   const CONC = grain('#b3a798', [['#a09485', 90, 20, 90], ['#c5baa9', 70, 16, 70], ['#80766d', 420, 2, 7], ['#6f7156', 24, 10, 40]], crack('#7f746b', 9, 12, 3));
+  await rest();
   const LEAF = (a, b, c, d) => grain(a, [[b, 900, 8, 26, .3], [c, 800, 6, 22, .28], [d, 500, 4, 16, .3]]);
 
   // 沙灘、沙丘與岬角：顏色依高度和離水距離烤進貼圖
-  const X = 340, Z0 = -335, Z1 = 305, zl = Z1 - Z0, land = new T.PlaneGeometry(X * 2, zl, small ? 150 : 226, small ? 142 : 214); { land.rotateX(-Math.PI / 2); const p = land.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i) + (Z0 + Z1) / 2)); land.computeVertexNormals() }
-  const HW = X + 1, HH = zl / 2 + 1, HG = new Float32Array(HW * HH), DG = new Float32Array(HW * HH); for (let j = 0; j < HH; j++) for (let i = 0; i < HW; i++) { HG[j * HW + i] = ground(i * 2 - X, j * 2 + Z0); DG[j * HW + i] = dist(i * 2 - X, j * 2 + Z0) } const gy = (x, z, HG) => { const a = Math.max(0, Math.min(HW - 1.01, (x + X) / 2)), b = Math.max(0, Math.min(HH - 1.01, (z - Z0) / 2)), i = a | 0, j = b | 0, u = a - i, w = b - j, k = j * HW + i; return (HG[k] * (1 - u) + HG[k + 1] * u) * (1 - w) + (HG[k + HW] * (1 - u) + HG[k + HW + 1] * u) * w };
-  const TX = -62, TZ = -112, paint = tex(small ? 1088 : 2176, small ? 1024 : 2048, (g, w, h) => {
-    const im = g.createImageData(w, h), D = im.data, [wet, wet2, damp, sand, sand2, dry, shell, gr, gd, gl, rk, rk2, fl, moss] = ['#bd9870', '#ab8762', '#d5b685', '#ecd3a4', '#f3deb4', '#dfc190', '#fff6e2', '#90aa60', '#769656', '#a9bd72', '#c6a78e', '#a98b78', '#d98bb0', '#8fa05f'].map(rgb), N = 256, M = new Float32Array(N * N).map(() => rnd()), noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, q = y - j, a = u * u * (3 - 2 * u), b = q * q * (3 - 2 * q), f = (I, J) => M[(J & 255) * N + (I & 255)]; return (f(i, j) * (1 - a) + f(i + 1, j) * a) * (1 - b) + (f(i, j + 1) * (1 - a) + f(i + 1, j + 1) * a) * b };
-    for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) {
-      const x = (i / w * 2 - 1) * X, z = Z0 + j / h * zl, d = gy(x, z, DG); let c = wet; if (d < -14) { D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 255; continue }
-      const r = rnd(), n = noise(x * .09, z * .09), m = noise(x * .4 + 40, z * .4), e = d + (n - .5) * 9, rip = Math.sin(z * 1.9 + x * .35 + (noise(x * .12, z * .3) - .5) * 14), way = Math.abs(x - 7 * Math.sin(z * .045)) < 3.6 + m * 2.4 && Math.abs(x) < 40 && z < 0;
-      if (e < 9) c = rip > .72 ? wet2 : wet; else if (e < 17) c = rip > .55 && m > .4 ? wet : damp; else c = rip > .5 && n > .34 ? (m > .5 ? dry : damp) : m > .62 ? sand2 : sand; if (e > 9 && r > .9975) c = shell; if (Math.abs(e - 30) < .5 + m && r > .45) c = wet2;
-      const gv = d + 9 * Math.sin(x * .07) + (n - .5) * 26 + (m - .5) * 16 + r * 5; if (gv > 90 && !way) { c = m > .6 ? gd : m < .28 ? gl : gr; if (r > .86) c = c === gd ? gr : gd; if (gv < 104 && r > .975) c = fl } else if (way && gv > 86 && m > .7) c = dry;
-      if (d > 3 && (x > 95 && z < 0 || top(x, z) > 4)) { const y = gy(x, z, HG); if (y > SEA + 5) { const sl = Math.abs(gy(x + 1.5, z, HG) - y) + Math.abs(gy(x, z + 1.5, HG) - y); c = sl > (z < 0 ? 1.75 : 1.2) + m * .9 ? (m > .55 || r > .9 ? rk2 : rk) : m > .6 ? gd : m < .3 ? gl : gr } }
-      D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 255
-    } g.putImageData(im, 0, 0)
-  });
+  const zl = Z1 - Z0, land = new T.PlaneGeometry(X * 2, zl, small ? 150 : 226, small ? 142 : 214); { land.rotateX(-Math.PI / 2); const p = land.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i) + (Z0 + Z1) / 2)); land.computeVertexNormals() }
+  const { HG, DG, gy } = grid();
+  const TX = -62, TZ = -112, paint = later(LAND(small), '#e3c794', 'land'); sd = small ? SD.small : SD.big;
   mesh(W, land, 0, 0, { map: paint, p: [0, 0, (Z0 + Z1) / 2], cast: false });
+  await rest();
 
   // 海平面上對岸與離島的淡影
   for (const [c, R0, a0, a1, H, f] of [['#a9c8cc', 3000, -1.25, -.12, 66, 5], ['#93b8c3', 2700, -1.5, -.52, 46, 9], ['#a3c4ca', 2900, .34, .86, 40, 11]]) { const P = [], I = []; for (let i = 0; i <= 90; i++) { const q = i / 90, a = a0 + (a1 - a0) * q, h = H * Math.sin(q * Math.PI) ** .5 * (.5 + .28 * Math.sin(q * f * 2.1 + f) + .16 * Math.sin(q * f * 5.3) + .06 * Math.sin(q * f * 17)); P.push(Math.sin(a) * R0, SEA - 2, -Math.cos(a) * R0, Math.sin(a) * R0, SEA + Math.max(0, h), -Math.cos(a) * R0); if (i) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); mesh(W, g, c, 0, { glow: .55, cast: false }) }
 
   // 海：越遠越深，岸邊有來回的浪花
-  const deep = '#2f7fa3', far = mesh(W, new T.CircleGeometry(3560, 90).rotateX(-Math.PI / 2), deep, 0, { p: [0, SEA - .6, 0], cast: false });
-  const SX = 560, SZ = [-560, 520], seaT = tex(1024, 1024, (g, w, h) => {
-    const im = g.createImageData(w, h), C = ['#a5dccb', '#7fcbc1', '#5cb6b8', '#469fb0', '#388da9', deep].map(rgb), E = [9, 26, 58, 105, 175];
-    for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const x = (i / w * 2 - 1) * SX, z = SZ[0] + j / h * (SZ[1] - SZ[0]), e = Math.max(0, -dist(x, z)); let q = e * (1 + .12 * Math.sin(x * .05 + z * .03)) + (((i + j) % 2) - .5) * (4 + e * .1), n = 0; while (n < 5 && q > E[n]) n++; const c = C[n]; im.data.set([c[0], c[1], c[2], 255], k) } g.putImageData(im, 0, 0)
-  });
+  const far = mesh(W, new T.CircleGeometry(3560, 90).rotateX(-Math.PI / 2), deep, 0, { p: [0, SEA - .6, 0], cast: false });
+  const seaT = later(WATER, deep, 'sea');
   const near = mesh(W, flatG(SX * 2, SZ[1] - SZ[0]), 0, 0, { map: seaT, p: [0, SEA, (SZ[0] + SZ[1]) / 2], cast: false });
   const CZ = 20, rad = (a, o) => { const c = Math.cos(a), s = Math.sin(a); let lo = 40, hi = 560; for (let i = 0; i < 17; i++) { const m = (lo + hi) / 2; if (dist(c * m, CZ + s * m) > o) lo = m; else hi = m } return lo };
   // 浪花：先算好幾個水位的岸線，漲退潮時在中間漸變
   const RISE = 3.7, DW = 70 * RISE / 4, FN = 520, FR = 6, waves = [[-1, 1.7], [-11, 1.2], [-25, 1]].map(([o, w], f) => { const g = new T.BufferGeometry(), I = [], q = [], R = Array.from({ length: FR }, (_, j) => Float32Array.from({ length: FN + 1 }, (_, k) => rad(k / FN * Math.PI * 2, o + DW * j / (FR - 1)))); for (let k = 0; k <= FN; k++) { const a = k / FN * Math.PI * 2; q.push([Math.cos(a), Math.sin(a), 1.4 * Math.sin(a * 26 + f * 2), w * (f ? Math.max(0, Math.sin(a * 11 + f * 2.2)) : .55 + .45 * Math.sin(a * 33))]); if (k) I.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2, k * 2 - 1, k * 2 + 1) } g.setAttribute('position', new T.BufferAttribute(new Float32Array((FN + 1) * 6), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array((FN + 1) * 6).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I); const m = mesh(W, g, '#fffaf0', 0, { p: [0, SEA + .3, CZ], glow: .55, cast: false }); m.frustumCulled = false; return { m, R, q } }), foam = waves.map(w => w.m);
   const beach = t => { const j = Math.min(FR - 1.001, t * (FR - 1)), i = j | 0, e = j - i; for (const { m, R, q } of waves) { const p = m.geometry.attributes.position, P = p.array; for (let k = 0, n = 0; k <= FN; k++) { const [c, s, o, w] = q[k], r = R[i][k] * (1 - e) + R[i + 1][k] * e + o; P[n++] = c * (r + w); P[n++] = 0; P[n++] = s * (r + w); P[n++] = c * (r - w); P[n++] = 0; P[n++] = s * (r - w) } p.needsUpdate = true } };
   const glint = [0, 1, 2].map(() => { const L = []; for (let i = 0; i < 150; i++) { const e = 22 + 330 * rnd() ** 1.5, a = i % 2 ? rnd() * Math.PI * 2 : -Math.PI * (.2 + .6 * rnd()), r = rad(a, 0) + e, g = flatG(3 + e * .035, .5 + e * .006); g.translate(Math.cos(a) * r, SEA + .15, CZ + Math.sin(a) * r); L.push(g) } return mesh(W, merge(L), '#cdeee6', 0, { glow: .55, cast: false }) });
+  await rest();
 
   let panes; const VIL = [[-168, 62, .35], [-112, 92, -.15], [-172, 122, .1]];
   // 防風林：木麻黃，樹形高瘦鬆散、枝葉一叢叢往下垂
@@ -81,7 +61,9 @@ export function coast({ T, S, mesh, tex, RM, HOUSE }) {
   for (let i = 0; i < 130; i++) { const x = -70 - rnd() * 158, z = shore(x) + 98 + rnd() * 46; tree(x, z) }
   for (let i = 0; i < 60; i++) { const x = 62 + rnd() * 90, z = shore(x) + 120 + rnd() * 60; if (z < -28) tree(x, z, .9) }
   for (let i = 0; i < 70; i++) { const a = rnd() > .5 ? 1 : -1; tree(a * (46 + rnd() * 190), -22 + rnd() * 110) } for (let i = 0; i < (small ? 70 : 120); i++) { const x = (rnd() * 2 - 1) * 230, z = 60 + rnd() * 150; if (top(x, z) < 14) tree(x, z, .8 + rnd() * .3) }
+  await rest();
   mesh(W, skin(merge(woods[0]), 9), 0, 2, { map: LEAF('#4d7a55', '#3b6549', '#5f8f61', '#7da86c'), cast: false }); mesh(W, skin(merge(woods[1]), 9), 0, 2, { map: LEAF('#638f60', '#4c7752', '#7aa56c', '#97b97a'), cast: false }); mesh(W, merge(trunks), '#7c5b48', 1, { cast: false }); mesh(W, merge(needle[0]), '#5a8a5c', 2, { cast: false }); mesh(W, merge(needle[1]), '#76a068', 2, { cast: false });
+  await rest();
 
   // 沙丘上的草叢與林投
   { const L = [[], []]; const tuft = (x, z, s, k) => { const y = gy(x, z, HG) - .1, n = 7; for (let i = 0; i < n; i++) { const a = i * 2.4 + x, o = s * (.35 + rnd() * .5), h = s * (.8 + rnd() * .6), c = Math.cos(a), e = Math.sin(a), w = s * .09; L[k].push(x - e * w, y, z + c * w, x + e * w, y, z - c * w, x + c * o, y + h, z + e * o) } }; for (let i = 0; i < 1500; i++) { const x = (rnd() * 2 - 1) * 200, near = i > 900, z = near ? -12 - rnd() * 46 : shore(x) + 84 + 14 * rnd() - 9 * Math.sin(x * .07); if (near && (Math.abs(x) > 90 || Math.abs(x - 7 * Math.sin(z * .045)) < 7)) continue; tuft(x, z, near ? .7 + rnd() * .9 : 1.3 + rnd() * 1.7, rnd() > .5 ? 0 : 1) } ['#7f9b54', '#a8b56a'].forEach((c, i) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(L[i], 3)); g.computeVertexNormals(); mesh(W, g, c, 0, { cast: false }) }) }
@@ -91,13 +73,16 @@ export function coast({ T, S, mesh, tex, RM, HOUSE }) {
   for (let i = 0; i < 95; i++) { const x = 84 + rnd() * 134; rock(x, shore(x) - 12 + rnd() * 26, 2 + rnd() * 5.5) } for (let i = 0; i < 9; i++) rock(60 + (rnd() - .5) * 34, -330 + (rnd() - .5) * 16, 5 + rnd() * 6, SEA - 1); for (let i = 0; i < 7; i++) rock(-150 + (rnd() - .5) * 26, -300 + (rnd() - .5) * 12, 3 + rnd() * 4, SEA - 1);
   for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, r = 58 * rnd() ** .6, x = HILL[0] + Math.cos(a) * r, z = HILL[1] + Math.sin(a) * r * .75; rock(x, z, 2.5 + rnd() * 6) } for (let i = 0; i < 40; i++) { const a = 2.2 + rnd() * .75, r = rad(a, 4 + rnd() * 14); rock(Math.cos(a) * r, CZ + Math.sin(a) * r, 2 + rnd() * 5) } for (let i = 0; i < 34; i++) { const x = -112 - rnd() * 100; rock(x, shore(x) + 33 + rnd() * 9, 1.6 + rnd() * 3, undefined, .34 + rnd() * .2) }
   mesh(W, skin(merge(stones), 15), 0, 3, { map: GRAN, cast: false }); mesh(W, skin(merge(black), 13), 0, 3, { map: DARK, cast: false });
+  await rest();
 
   // 軌條砦：斜插在水泥座上的鐵軌，一排排朝向海，底部黏滿牡蠣殼
   const rails = [], feet = [], oys = []; for (const [o, a, b, st] of [[10, -205, 78, 11], [21, -199, 72, 11]]) for (let x = a; x < b; x += st) { if (Math.abs(x + 62) < 25 || rnd() < .1) continue; const z = shore(x) + o, y = ground(x, z), t = -.88 + (rnd() - .5) * .16, yw = -.62 + (rnd() - .5) * .2, L = 10.5 + rnd() * 2.6, put = (g, l) => { g.rotateX(t); g.rotateY(yw); g.translate(x, y, z); l.push(g) }; for (const [w, h, q] of [[1.15, .26, .5], [.3, .9, 0], [.72, .36, -.5]]) { const g = new T.BoxGeometry(w, L, h); g.translate(0, L / 2 - 1, q); put(g, rails) } for (let k = 0; k < 9; k++) { const g = new T.IcosahedronGeometry(.16 + rnd() * .2, 0); g.translate((rnd() - .5) * 1.1, 1.2 + rnd() ** 2 * 4.4, (rnd() > .5 ? .62 : -.68)); put(g, oys) } sol.rod(v(x, y, z), v(0, L - 1, 0).applyAxisAngle(v(1, 0, 0), t).applyAxisAngle(v(0, 1, 0), yw).add(v(x, y, z)), .5); sol.rod(v(x, y - 1, z + .6), v(x, y + .4, z + .6), 1.6); const f = new T.CylinderGeometry(1.35, 2.5, 2.5, 4, 1); f.rotateY(Math.PI / 4 + yw); f.rotateZ((rnd() - .5) * .16); f.translate(x, y + .35, z + .6); feet.push(flatN(f)) }
   mesh(W, skin(merge(rails), 9), 0, 5, { map: RUST }); mesh(W, skin(merge(feet), 8), 0, 4, { map: CONC }); mesh(W, merge(oys), '#a99e8d', 5, { cast: false });
+  await rest();
 
   // 岬角上的碉堡：迷彩水泥牆、射口、頂上長草
   { const x = 150, z = -186, y = ground(x, z) - 5, R = 1.9; sol.drum(x, z, 17.3, y + 18); const camo = grain('#a7a183', [['#7f8a63', 34, 40, 120], ['#8b7357', 24, 30, 100], ['#bdb493', 60, 6, 30], ['#6f6b58', 500, 2, 6]], crack('#6f6b58', 8, 12, 3)), P = (g, m, c, k, q) => mesh(W, g.scale(R, R, R), c, k, { map: m, p: [x, y + q * R, z], cast: false }); P(skin(new T.CylinderGeometry(8, 8.7, 7, 28), 14), camo, 0, 6, 3.5); P(skin(new T.CylinderGeometry(9.1, 9.1, 1.4, 28), 14), CONC, 0, 7, 7.6); P(new T.CylinderGeometry(8.4, 8.4, 1.2, 24, 1, true, Math.PI * .72, Math.PI * .95), null, '#231f27', 7, 5); P(skin(new T.CylinderGeometry(5, 8.4, 1.3, 20), 9), LEAF('#7d9858', '#64824d', '#93ab66', '#aebd78'), 0, 5, 8.9) }
+  await rest();
 
   // ---------- 沉睡戰車 ----------
   // 依歐厝實拍的樣子：斜削的側裙、帶齒的大驅動輪、半埋的輪圈只露出一道弧、開頂的多邊形砲塔、翹起的車長環、裹滿藤壺的長砲管
@@ -110,6 +95,7 @@ export function coast({ T, S, mesh, tex, RM, HOUSE }) {
     const crust = (g, n, a, b) => { g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position.array, A = []; let sum = 0; const e1 = v(), e2 = v(), o = v(), q = v(); for (let i = 0; i < p.length; i += 9) { e1.set(p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]); e2.set(p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]); sum += e1.cross(e2).length(); A.push(sum) } const L = []; for (let k = 0; k < n; k++) { const t = rnd() * sum, i = A.findIndex(s => s > t) * 9; if (i < 0) continue; let u = rnd(), w = rnd(); if (u + w > 1) { u = 1 - u; w = 1 - w } const r = a + (b - a) * rnd() ** 3, c = new T.IcosahedronGeometry(r, 0); c.scale(1, .75, 1); c.rotateY(rnd() * 6); c.translate(...[0, 1, 2].map(m => p[i + m] + (p[i + 3 + m] - p[i + m]) * u + (p[i + 6 + m] - p[i + m]) * w)); L.push(c) } return merge(L) }, K = small ? .5 : 1;
     const lump = (g, k, f = 1) => { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * f, y = p.getY(i) * f, z = p.getZ(i) * f, d = k * (Math.sin(x * 2.3 + z * 1.7) * Math.sin(y * 2.9 + x) + .6 * Math.sin(y * 5.1 + z * 4.3 + x * 3)); p.setXYZ(i, p.getX(i) + n.getX(i) * d, p.getY(i) + n.getY(i) * d, p.getZ(i) + n.getZ(i) * d) } return flatN(g) };
 
+  await rest();
     // 車身
     const sec = (x, lo, mid, top, w = 9.5, t = 7.3) => [x, [[-w, lo], [-w, mid], [-t, top], [t, top], [w, mid], [w, lo]]], hull = loft([sec(-18.6, 6.6, 7.6, 9.5, 8.9, 7), sec(-15.8, 5.9, 7.5, 10.5), sec(8.5, 5.9, 7.5, 10.4), sec(13.6, 5.9, 7.1, 9), sec(17.2, 4.9, 5.9, 7.2, 9.5, 7.8), sec(20.2, 3.2, 3.9, 4.6, 9.2, 8)]);
     M(loft([[-17.4, [[-6, 2.6], [-6, 6.6], [6, 6.6], [6, 2.6]]], [-14, [[-6, .2], [-6, 6.6], [6, 6.6], [6, .2]]], [13.5, [[-6, .2], [-6, 6.6], [6, 6.6], [6, .2]]], [19, [[-6, 3.6], [-6, 5.2], [6, 5.2], [6, 3.6]]]]), DARK, 1); M(hull, HULL, 2); M(crust(hull, 420 * K, .1, .42), DARK, 2, tank, 5); M(crust(hull, 520 * K, .06, .2), '#b3a791', 2);
@@ -120,6 +106,7 @@ export function coast({ T, S, mesh, tex, RM, HOUSE }) {
     for (const s of [-1, 1]) { const O = [], I = [], Y = [], z = s * 8; for (let i = 0; i < 5; i++) { const x = -11.2 + i * 5.3, y = .95 + (rnd() - .5) * .5, a = new T.TorusGeometry(2.3, .52, 7, 26); a.scale(1, 1, 1.25); a.translate(x, y, z); O.push(a); I.push(disc(1.95, .5, x, y, z), disc(.75, 1.3, x, y, z, 12)) } for (let i = 0; i < 4; i++) { const x = -9.6 + i * 5.9, y = 4.55; Y.push(disc(1.2, 1, x, y, z), disc(.85, 1.35, x, y, z, 16, .95), disc(.34, 1.7, x, y, z, 8)) }
       const g = []; g.push(disc(2.75, 1.5, 15.4, 2.9, z, 28), disc(2.05, 1.9, 15.4, 2.9, z, 24, 2.2), disc(1.15, 2.3, 15.4, 2.9, z, 16), disc(.5, 2.7, 15.4, 2.9, z, 10)); for (let i = 0; i < 15; i++) { const a = i / 15 * Math.PI * 2; g.push(box(.7, .75, 1.6, 15.4 + Math.cos(a) * 3, 2.9 + Math.sin(a) * 3, z, 0, 0, a)) } for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.push(disc(.2, 2.2, 15.4 + Math.cos(a) * 1.6, 2.9 + Math.sin(a) * 1.6, z, 6)) } const J = [disc(2.2, 1.2, -16, 3, z, 24), disc(1.5, 1.6, -16, 3, z, 18), disc(.55, 2.1, -16, 3, z, 10)];
       M(merge(O), DARK, 6); M(merge(I), RUST, 5); M(merge(Y), RUST, 6); M(merge(g), HULL, 7); M(merge(J), HULL, 7) }
+  await rest();
 
     // 砲塔
     const T0 = new T.Group(); T0.position.set(1.2, 10.3, 0); T0.rotation.set(.02, -.2, .02); tank.add(T0);
@@ -134,6 +121,7 @@ export function coast({ T, S, mesh, tex, RM, HOUSE }) {
     const gun = new T.Group(); gun.position.set(6.4, 2.9, 0); gun.rotation.z = .27; T0.add(gun); const sh = lump(new T.IcosahedronGeometry(2.7, 3), .2, .8); sh.scale(.95, .92, 1.3); M(sh, HULL, 13, gun, 8); const pr = [[2.05, .8], [1.95, 2.4], [1.45, 3.1], [1.3, 5.6]]; for (let i = 1; i <= 40; i++) pr.push([1.18 - .36 * i / 40, 5.6 + i * .5]); const tubeG = lump(new T.LatheGeometry(pr.map(p => new T.Vector2(...p)), 14), .07, 1.6); tubeG.rotateZ(-Math.PI / 2); M(tubeG, HULL, 14, gun, 8); M(crust(tubeG, 170 * K, .08, .3), DARK, 14, gun, 5); M(crust(tubeG, 150 * K, .06, .17), '#b3a791', 14, gun);
     const bx = (r, h, x, n = 20) => { const g = new T.CylinderGeometry(r, r, h, n); g.rotateZ(Math.PI / 2); g.translate(x, 0, 0); return g }; M(merge([bx(1.15, .6, 25.2), bx(1.42, .6, 26), bx(1.24, 2.6, 27.2), bx(1.5, .7, 28.7)]), HULL, 15, gun, 8); M(merge([disc(.86, 2.62, 27.2, 0, 0, 16), bx(.78, .1, 29.08)]), '#191413', 16, gun);
     tank.position.set(TX, ground(TX, TZ) - 3.2, TZ); tank.rotation.set(.4, .34, .21, 'YXZ'); for (const g of [tank, T0, gun]) g.updateMatrix(); const mT = tank.matrix.clone().multiply(T0.matrix), mG = mT.clone().multiply(gun.matrix); sol.slab(tank.matrix.clone(), [[-18.6, 14, 0, 10.5, -9.5, 9.5], [14, 18.6, -.8, 8.4, -9.4, 9.4], [18.6, 20.2, 2.6, 5, -9.2, 9.2]]); sol.slab(mT, [[-11.6, 7.4, -.2, 6, -6.3, 6.3], [-4.7, .9, 6, 7.4, -5.2, .3]]); sol.rod(v(2, 0, 0).applyMatrix4(mG), v(29, 0, 0).applyMatrix4(mG), 1.25) }
+  await rest();
   // 戰車旁的水窪、濕沙與堆起來的沙
   const blob = (x, z, a, b, c, h, ro = .34) => { const g = new T.CircleGeometry(1, 64), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const t = i / 64 * Math.PI * 2, k = 1 + .1 * Math.sin(t * 3 + x) + .06 * Math.sin(t * 5) + .03 * Math.sin(t * 11 + z); p.setXY(i, p.getX(i) * k * a, p.getY(i) * k * b) } g.rotateX(-Math.PI / 2); g.rotateY(ro); g.translate(x, 0, z); for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i)) + h); g.computeVertexNormals(); mesh(W, g, c, 0, { cast: false }) };
   blob(TX, TZ + 1, 29, 17, '#c7a378', .2); blob(TX + 1, TZ + 2, 25.5, 14.4, '#ad8a65', .3); blob(TX + 2, TZ + 3, 23.6, 12.8, '#9cc4bd', .4); blob(TX + 3, TZ + 3.6, 21.6, 11.2, '#7fb0b0', .48); blob(TX - 1, TZ, 19.5, 9.6, '#77604f', .58);
@@ -145,13 +133,14 @@ export function coast({ T, S, mesh, tex, RM, HOUSE }) {
       add(ridge, new T.TubeGeometry(new T.CatmullRomCurve3([v(-w / 2 - 5, h + 12.5, 0), v(-w / 2, h + 8.8, 0), v(-w / 4, h + 7.8, 0), v(w / 4, h + 7.8, 0), v(w / 2, h + 8.8, 0), v(w / 2 + 5, h + 12.5, 0)]), 24, .75, 6), m); add(dark, B(6, 11, .5, 0, 6.5, d / 2), m); add(dark, B(6, 11, .5, 0, 6.5, -d / 2), m) }
     const BRICK = grain('#b8604a', [['#a5523f', 140, 10, 50], ['#c97558', 110, 8, 36], ['#8f4636', 500, 2, 6]]); mesh(W, skin(merge(wall), 16), 0, 6, { map: BRICK, cast: false }); mesh(W, skin(merge(base), 14), 0, 7, { map: GRAN, cast: false }); mesh(W, merge(roof), '#c0603f', 8, { cast: false }); mesh(W, merge(rib), '#a84c34', 9, { cast: false }); mesh(W, merge(ridge), '#f1dcc4', 10, { cast: false }); panes = mesh(W, merge(dark), '#4a2f2a', 10, { cast: false }) }
 
+  await rest();
   // 咖啡廳的外觀在 facade.js
   const front = facade({ T, S, mesh, HOUSE, grain, skin, merge, CONC, LEAF, crack });
 
   let blink = -1;
   let last = -1;
   return {
-    y: OY + US * SEA,
+    ready: Promise.race([Promise.all(wait), new Promise(r => setTimeout(r, 15000))]), y: OY + US * SEA,
     // 水位（0 退潮、1 滿潮）與跟著時間變的顏色；晚上浪花會發出藍光，古厝亮燈
     set(t, { night, tint, lamp, sky }) { const L = SEA + RISE * t; this.y = OY + US * L; far.position.y = L - .6; near.position.y = L; foam.forEach(m => m.position.y = L + .3); glint.forEach(m => m.position.y = RISE * t); if (Math.abs(t - last) > .002) { last = t; beach(t) } far.userData.alb.color.set(deep); const c = far.userData.alb.color; c.setRGB(c.r * tint.x, c.g * tint.y, c.b * tint.z); near.userData.alb.color.setRGB(tint.x, tint.y, tint.z); const n = Math.min(1, Math.max(0, night * 1.6 - .5)); foam.forEach((m, i) => { m.userData.alb.color.setRGB(1 - .72 * n, .98 - .12 * n, .94 + .06 * n); m.userData.id.color.b = n > .3 ? 1 : .55 }); glint.forEach(m => m.userData.alb.color.setRGB(.8 + (sky.x - .8) * .7, .93 + (sky.y - .93) * .7, .9 + (sky.z - .9) * .7)); panes.userData.alb.color.set(lamp > .5 ? '#ffcf7d' : '#4a2f2a'); panes.userData.id.color.b = lamp > .5 ? 1 : 0; front.light(lamp) },
     // 店外的家具和屋頂、島上東西的碰撞；boxes 只用來讓鏡頭閃開
