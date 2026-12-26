@@ -1,5 +1,5 @@
 // 自動導覽：沿著一條繞島路線飛過每個景點，靠近景點會放慢；打開花飛時，沿路穿插特技動作
-import { ground, SEA, US, OZ } from './coast.js?v=5';
+import { ground, SEA, US, OZ } from './coast.js?v=6';
 import { HOUSE } from './cafe.js?v=5';
 
 // 路線（x、z 用和景點一樣的縮小座標，h 是離地或離海面的高度），最後一個欄位是到這裡要做的動作

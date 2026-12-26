@@ -1,6 +1,6 @@
 // 島的形狀，以及沙灘、海面兩張貼圖的算法；主程式和背景執行緒（paint.js）共用
 const sst = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
-export const SEA = -28, X = 340, Z0 = -335, Z1 = 305, SX = 560, SZ = [-560, 520], deep = '#2f7fa3';
+export const SEA = -28, X = 340, Z0 = -335, Z1 = 305, SX = 560, SZ = [-560, 520], deep = '#0b66ac';
 const zl = Z1 - Z0;
 // 島的輪廓：前面是沙灘和岬角，兩側和後面是一圈弧形海岸；dist 是離水邊多遠，海裡是負的
 const shore = x => -150 - 58 * sst(60, 250, -x) - 66 * sst(70, 150, x) + 4 * Math.sin(x * .031) + 2 * Math.sin(x * .083 + 1);
@@ -37,7 +37,7 @@ export function* landPix(small, sd) {
 }
 export function* seaPix() {
   const [w, h] = WATER;
-  const D = new Uint8ClampedArray(w * h * 4), C = ['#a5dccb', '#7fcbc1', '#5cb6b8', '#469fb0', '#388da9', deep].map(rgb), E = [9, 26, 58, 105, 175];
-  for (let j = 0, k = 0; j < h; j++) { yield; for (let i = 0; i < w; i++, k += 4) { const x = (i / w * 2 - 1) * SX, z = SZ[0] + j / h * (SZ[1] - SZ[0]), e = Math.max(0, -dist(x, z)); let q = e * (1 + .12 * Math.sin(x * .05 + z * .03)) + (((i + j) % 2) - .5) * (4 + e * .1), n = 0; while (n < 5 && q > E[n]) n++; const c = C[n]; D.set([c[0], c[1], c[2], 255], k) } }
+  const D = new Uint8ClampedArray(w * h * 4), C = ['#c2f2d8', '#7ce0cc', '#34c3c9', '#169fc4', '#0d80bb', deep].map(rgb), E = [9, 26, 58, 105, 175];
+  for (let j = 0, k = 0; j < h; j++) { yield; for (let i = 0; i < w; i++, k += 4) { const x = (i / w * 2 - 1) * SX, z = SZ[0] + j / h * (SZ[1] - SZ[0]), e = Math.max(0, -dist(x, z)); let q = e * (1 + .12 * Math.sin(x * .05 + z * .03)) , n = 0; while (n < 5 && q > E[n]) n++; const c = C[n], b = C[Math.min(n + 1, 5)], t = n > 4 ? 0 : sst(.35, 1, (q - (n ? E[n - 1] : 0)) / (E[n] - (n ? E[n - 1] : 0))); D.set([c[0] + (b[0] - c[0]) * t, c[1] + (b[1] - c[1]) * t, c[2] + (b[2] - c[2]) * t, 255], k) } }
   return [D];
 }

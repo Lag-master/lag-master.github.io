@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import{editor,browser}from'./apps.js?v=1';import{tickets}from'./tickets.js?v=2';import{coast,ground,US}from'./coast.js?v=5';import{cafe,woodTex,WIN,POST,PEND,RW,RD,RC,HOUSE}from'./cafe.js?v=5';import{chessTable}from'./chess-table.js?v=5';import{flight}from'./fly.js?v=4';import{autopilot}from'./auto.js?v=2';import{day}from'./sky.js?v=3';import{chairOf}from'./chair.js?v=2';import{radio}from'./radio.js?v=1';import{slab as woodSlab}from'./slab.js?v=1';import{sound}from'./sound.js?v=1';
+import{editor,browser}from'./apps.js?v=1';import{tickets}from'./tickets.js?v=2';import{coast,ground,US}from'./coast.js?v=6';import{cafe,woodTex,WIN,POST,PEND,RW,RD,RC,HOUSE}from'./cafe.js?v=5';import{chessTable}from'./chess-table.js?v=6';import{flight}from'./fly.js?v=5';import{autopilot}from'./auto.js?v=3';import{day}from'./sky.js?v=4';import{chairOf}from'./chair.js?v=2';import{radio}from'./radio.js?v=1';import{slab as woodSlab}from'./slab.js?v=1';import{sound}from'./sound.js?v=1';
 const $=s=>document.querySelector(s),cv=$('#c'),tag=$('#tag'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---------- 內容都在 content.js ----------
 const SITE=window.SITE,WORKS=SITE.works||[],esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),href=u=>/^(https:|mailto:)/i.test(u||'')?esc(u):'#';
@@ -76,8 +76,8 @@ function drape(){let vx=f.cx-f.x,vz=f.cz-f.z;const L=Math.hypot(vx,vz);if(L>.3){
 const ride=(x,z,r)=>{const d=foldAt(x,z),w=sst(-r*.3,r*.3+FR,d);return(onFlap(x,z)?.18:0)*(1-w)-.045*w+2*FR*(1-sst(r*.6,r+FR+.3,Math.abs(d)))};
 // ---------- 筆電螢幕（遠看的低解析版，和虛擬桌面同一個排版）----------
 const lap={},scrC=document.createElement('canvas');scrC.width=1000;scrC.height=570;const scr=new T.CanvasTexture(scrC);scr.anisotropy=8;
-const wall=new Image,drawScr=()=>{const g=scrC.getContext('2d'),B=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};g.fillStyle='#1b5f8a';g.fillRect(0,0,1000,570);if(wall.width)g.drawImage(wall,0,0,1000,570);g.textAlign='center';g.fillStyle='#fff';g.font='600 118px "Segoe UI",Arial,sans-serif';g.letterSpacing='-3px';g.fillText(SITE.name,540,300);g.letterSpacing='0px';g.font='600 17px "Microsoft JhengHei",sans-serif';APPS.forEach((a,i)=>{const y=12+i*92;if(a.img)g.drawImage(a.img,32,y,52,52);g.fillText(a.name,58,y+74)});
- g.fillStyle='#e9eff6';g.fillRect(0,530,1000,40);g.fillStyle='#d92f4a';B(405,539,10,10,2);g.fillStyle='#2270c9';B(405,552,10,10,2);B(418,552,10,10,2);B(418,539,10,10,2);APPS.slice(1).forEach((a,i)=>a.img&&g.drawImage(a.img,444+i*39,536,28,28));g.fillStyle='#3a4452';B(14,543,86,14,4);B(918,543,64,14,4);g.textAlign='left';scr.needsUpdate=true};wall.onload=drawScr;wall.src='img/wall.svg?v=1';
+const wall=new Image,drawScr=()=>{const g=scrC.getContext('2d'),B=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};g.fillStyle='#1b5f8a';g.fillRect(0,0,1000,570);if(wall.width)g.drawImage(wall,0,0,1000,570);g.textAlign='center';g.fillStyle='#fff';g.font='600 17px "Microsoft JhengHei",sans-serif';APPS.forEach((a,i)=>{const y=12+i*92;if(a.img)g.drawImage(a.img,32,y,52,52);g.fillText(a.name,58,y+74)});
+ g.fillStyle='#e9eff6';g.fillRect(0,530,1000,40);g.fillStyle='#d92f4a';B(405,539,10,10,2);g.fillStyle='#2270c9';B(405,552,10,10,2);B(418,552,10,10,2);B(418,539,10,10,2);APPS.slice(1).forEach((a,i)=>a.img&&g.drawImage(a.img,444+i*39,536,28,28));g.fillStyle='#3a4452';B(14,543,86,14,4);B(918,543,64,14,4);g.textAlign='left';scr.needsUpdate=true};wall.onload=drawScr;wall.src='img/wall.jpg?v=1';
 APPS.forEach(a=>{const i=new Image;i.onload=()=>{a.img=i;drawScr()};i.src=a.icon});drawScr();
 {const o=obj('點我打開筆電',0,LZ,0);o.scale.setScalar(LS);const G='#777a86',K='#2b2a35',AM='#f5a21c';
  mesh(o,slab(5.5,3.8,.3,.34,.1),G,1);mesh(o,slab(5.1,3.4,.03,.2,.01),'#686b77',2,{p:[0,.29,0]});
@@ -180,9 +180,10 @@ const setAuto=(v,tr)=>{const a=$('#auto'),b=$('#trick');if(v){if(sm.acro)$('#acr
 $('#auto').onclick=e=>{setAuto(!auto.on,!RM);e.currentTarget.blur()};$('#trick').onclick=e=>{auto.tricks=!auto.tricks;e.currentTarget.setAttribute('aria-pressed',auto.tricks);e.currentTarget.blur()};$('#goAuto').onclick=()=>{fly.free();setAuto(true,!RM)};
 addEventListener('pointerdown',e=>{if(auto.on&&mode==='sim'&&e.target===cv)setAuto(false)});
 // ---------- 時間、天光與潮汐 ----------
+const brush=tex(1024,1024,(g,W,H)=>{let q=91;const r=()=>(q=q*16807%2147483647)/2147483647;g.fillStyle='#808080';g.fillRect(0,0,W,H);g.lineCap='round';for(let p=0;p<3;p++)for(let i=0;i<(p?1500:900);i++){const x=r()*W,y=r()*H,a=-.5+(r()-.5)*(p===2?2.6:1.5),L=(p===2?22:46)+r()*(p===2?46:96),w=(p===2?4:10)+r()*(p===2?7:18),v=Math.round(128+(r()-.5)*(p===2?170:140)),cv=(r()-.5)*24;for(const X of[x-W,x,x+W])for(const Y of[y-H,y,y+H]){if(X<-160||X>W+160||Y<-160||Y>H+160)continue;g.save();g.translate(X,Y);g.rotate(a);for(let b=0;b<5;b++){const e=v+((i*7+b*13)%9-4)*5;g.strokeStyle=`rgba(${e},${e},${e},.62)`;g.lineWidth=w/3.4;g.beginPath();const o=(b/4-.5)*w;g.moveTo(-L/2+((i+b*5)%7)*2,o);g.quadraticCurveTo(0,o+cv,L/2-((i*3+b)%8)*3,o);g.stroke()}g.restore()}}});brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.minFilter=T.LinearMipmapLinearFilter;const BRU0={value:brush},BRU=BRU0;
 const rt=()=>new T.WebGLRenderTarget(4,4,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false}),MRT=R.capabilities.isWebGL2,G3=MRT?new T.WebGLMultipleRenderTargets(4,4,3,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false}):null,[A,B,C]=MRT?G3.texture.map(texture=>({texture})):[rt(),rt(),rt()];
-const U={a:{value:A.texture},l:{value:B.texture},i:{value:C.texture},s:{value:new T.Vector2()},o:{value:new T.Vector2()},uL:{value:new T.Vector3(1,1,1)},uS:{value:new T.Vector3(1,1,1)},fp:{value:0},nz:{value:0},tm:{value:0},rcI:{value:-1}};
-const sky=day({T,S,mesh,tex,RM,sun,amb,U,sea,bulbs:[...PEND.slice(0,2).map(([x,y,z])=>[x,y+.2,z]),[-11,2.6,-2.6,5,13],[-34.5,8,26,30,34],[34.5,7,27,30,34],...(mob?[]:[[0,-2.4,-3.4,9,30]])],eye:-10}),todB=$('#todB'),todR=$('#todR'),todA=$('#todA'),todP=$('#todP');
+const U={a:{value:A.texture},l:{value:B.texture},i:{value:C.texture},s:{value:new T.Vector2()},o:{value:new T.Vector2()},uL:{value:new T.Vector3(1,1,1)},uS:{value:new T.Vector3(1,1,1)},fp:{value:0},nz:{value:0},tm:{value:0},rcI:{value:-1},hz:{value:new T.Vector3(.7,.8,.9)},nt:{value:0}};
+const sky=day({T,S,mesh,tex,RM,sun,amb,U,sea,bulbs:[...PEND.slice(0,2).map(([x,y,z])=>[x,y+.2,z]),[-11,2.6,-2.6,5,13],[-34.5,8,26,30,34],[34.5,7,27,30,34],...(mob?[]:[[0,-2.4,-3.4,9,30]])],eye:-10,brush}),todB=$('#todB'),todR=$('#todR'),todA=$('#todA'),todP=$('#todP');
 let lampOn=null;sky.onchange=()=>{const[n,h,t]=sky.label(),q=`${n} ${h}・${t}`;if(todB.textContent!==q)todB.textContent=q;if(document.activeElement!==todR||sky.run)todR.value=sky.h;room.clock(sky.h);const on=sky.h>17.2||sky.h<6.4;if(on!==lampOn){lampOn=on;for(const m of room.lamps){m.userData.alb.color.set(on?'#ffe9ad':'#efe4cd');m.userData.id.color.b=on?1:.55}}};
 todB.onclick=()=>{sndO(false);todP.hidden=!todP.hidden;goP.hidden=true;go$.setAttribute('aria-expanded',false);todB.setAttribute('aria-expanded',!todP.hidden)};const runSky=v=>{sky.run=v;todA.setAttribute('aria-pressed',v)};runSky(sky.run);todA.onclick=()=>runSky(!sky.run);todR.oninput=()=>{runSky(false);sky.set(+todR.value)};sky.set(17.15);
 // ---------- 椅子與可以滑過去的位置（x、z 是椅子中心，yaw 是面向；要加新角落就多寫一筆）----------
@@ -192,30 +193,66 @@ const go$=$('#goB'),goP=$('#goP');goP.innerHTML=SPOTS.map(s=>`<button data-s="${
 function roll(id,cb){if(mode!=='desk'||lean)return;hint=false;hov=null;look.tx*=.4;look.ty*=.4;chair.go(spot(id),cb)}
 // 窗邊樹影：只有影子，投在桌子後方
 const sway=new T.Group(),none=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide});S.add(sway);
-[[7.4,0,-2.6]].forEach((p,b)=>{const br=new T.Group();br.position.copy(SUN).multiplyScalar(9).add(v0(p));br.userData.y=br.position.y;br.rotation.set(.8,0,0);br.rotateY(.5+b*.9);for(let i=0;i<8;i++){const m=new T.Mesh(leafGeo(1.7,.5,.1),none);m.castShadow=true;m.position.set(0,0,-i*.72+2.5);m.rotation.y=(i%2?1:-1)*.95;br.add(m)}sway.add(br)});
+[[7.4,0,-2.6],[-7.5,0,1.5]].forEach((p,b)=>{const br=new T.Group();br.position.copy(SUN).multiplyScalar(9).add(v0(p));br.userData.y=br.position.y;br.rotation.set(.8,0,0);br.rotateY(.5+b*.9);for(let i=0;i<8;i++){const m=new T.Mesh(leafGeo(1.7,.5,.1),none);m.castShadow=true;m.position.set(0,0,-i*.72+2.5);m.rotation.y=(i%2?1:-1)*.95;br.add(m)}sway.add(br)});
 function v0(a){return new T.Vector3(...a)}
 const post=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:U,depthTest:false,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`
-uniform sampler2D a,l,i;uniform vec2 s,o;uniform vec3 uL,uS;uniform float fp,nz,tm,rcI;
+uniform sampler2D a,l,i;uniform vec2 s;uniform vec3 uL,uS,hz;uniform float fp,nz,tm,rcI,nt;
 float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*91.7);}
-float b2(vec2 q){q=floor(q);return fract(q.x*.5+q.y*q.y*.75);}
 void main(){vec2 f=floor(gl_FragCoord.xy),u=(f+.5)/s;bool rc=abs(texture2D(i,u).r-rcI)<.002;bool gg=fp>.5&&!rc;
 if(gg){float A=s.x/s.y;vec2 p=(u-.5-vec2(0.,.02))*vec2(A,1.),b=vec2(A*.5-.03,.455);float q=length(max(abs(p)-b+.08,0.))-.08;if(q>0.){gl_FragColor=vec4(vec3(.03,.03,.04)+.09*smoothstep(.02,0.,q),1.);return;}
  float n=h(vec2(floor(f.y/2.)+3.,floor(tm*22.)));u.x+=(n-.5)*(.0012+step(.985,n)*.03+nz*.14);f=floor(u*s);u=(f+.5)/s;}
-vec3 c=texture2D(a,u).rgb,La=texture2D(l,u).rgb,i3=texture2D(i,u).rgb;float wm=La.g,L=La.r,k=(mod(f.x+f.y,2.)-.5)*.3;vec2 id=i3.rg;vec3 r=c;
-bool em=i3.b>.85,sky=i3.b>.62&&!em,fl=i3.b>.4&&i3.b<=.62,cl=id.g>.9;
-if(!sky&&!em){if(fl)L=.8;float wt=cl?0.:smoothstep(.56,.68,min(c.r,min(c.g,c.b)));vec3 sh=c*mix(vec3(.72,.63,.80),vec3(.85,.80,.78),wt)+vec3(.02,.01,.05),hi=mix(c,vec3(1.,.985,.92),.34);float t=1.;
- if(L+k*.24<.41){r=sh;t=0.;}else if(L+k*.24<.6){r=mix(sh,c,.55);t=.55;}else if(L+k*.3>.93&&id.r>.02)r=hi;
- float w=clamp(floor((wm-.04)*10.+b2(f*.5)*.25+b2(f))/6.,0.,.95);if(t<w){r=mix(r,c,(w-t)*.9);t=w;}vec3 tn=mix(uS,uL,t);if(rc)tn=mix(tn,vec3(1.),.5);
- r=r*mix(tn,max(tn,vec3(1.)),w);if(w>0.)r=mix(r,r*vec3(1.12,1.,.74)+vec3(.075,.036,0.),w);
- float gk=La.b+k*.55;if(gk>.46)r=mix(r,vec3(.36,.93,1.),.66);else if(gk>.17)r=mix(r,vec3(.22,.74,.95),.36);}
-float ob=0.,pt=0.;for(int n=0;n<4;n++){vec2 v=n==0?vec2(1.,0.):n==1?vec2(-1.,0.):n==2?vec2(0.,1.):vec2(0.,-1.);vec2 q=texture2D(i,u+v/s).rg;if(id.r>q.r+.004)ob=1.;else if(abs(id.r-q.r)<.004&&id.g>q.g+.004)pt=1.;}
-if(pt>.5)r*=vec3(.62,.54,.68);if(ob>.5)r=id.r<.02?r*.5+vec3(.02,.015,.03):r*.24+vec3(.05,.03,.08);
+vec4 a4=texture2D(a,u),l4=texture2D(l,u);vec3 c=a4.rgb,i3=texture2D(i,u).rgb,r=c;float d=a4.a,L=l4.r,wm=l4.g,br=l4.a-.5;vec2 id=i3.rg;float sm=step(.05,id.r);float inn=1.-smoothstep(.40,.47,d);br*=mix(mix(1.,.42,inn),.26,sm);
+bool em=i3.b>.85,sky=i3.b>.62&&!em,fl=i3.b>.4&&i3.b<=.62;
+// 和旁邊不同的零件，邊緣稍微壓暗；四周都不同的是草尖這種細尖，不壓暗才不會變黑點
+float ob=0.,pt=0.;for(int n=0;n<4;n++){vec2 v=n==0?vec2(1.,0.):n==1?vec2(-1.,0.):n==2?vec2(0.,1.):vec2(0.,-1.);vec2 q=texture2D(i,u+v/s).rg;if(id.r>q.r+.004)ob+=1.;else if(abs(id.r-q.r)<.004&&id.g>q.g+.004)pt+=1.;}
+float iso=step(1.5,max(ob,pt));if(iso>.5&&id.r<.02)L=max(L,.62);ob=min(ob,1.);pt=min(pt,1.)*(1.-iso);
+if(!sky&&!em){if(fl)L=.8;
+ // 明暗分成三層，邊界被筆觸打散
+ float x=clamp((L-.2)/.76,0.,1.)+br*.55,t=.42*smoothstep(.10,.27,x)+.40*smoothstep(.40,.60,x)+.18*smoothstep(.78,1.,x);t=mix(t,smoothstep(.05,.95,x),.45*sm);
+ float g=dot(c,vec3(.3,.59,.11));vec3 dk=mix(vec3(g),c,1.28);
+ vec3 sh=dk*uS*vec3(.50,.54,.70),li=mix(vec3(g),c,1.12)*uL*vec3(1.16,1.10,.99);r=mix(sh,li,t);
+ r*=1.+br*.34;r+=br*vec3(.075,.012,-.06)*(g+.15);
+ r*=mix(1.,.95,inn*(1.-nt));
+ float w=clamp((wm-.05)*1.5+br*.16*step(.05,wm),0.,1.25);r+=dk*vec3(1.22,.84,.42)*w*mix(.45,.74,nt);
+ if(rc)r=mix(r,c,.4);
+ float gk=l4.b;r=mix(r,vec3(.30,.88,1.),.6*smoothstep(.12,.6,gk));}
+if(!sky&&!em){r*=1.-.20*pt;if(id.r>.02)r*=1.-.26*ob;float z=smoothstep(.60,.90,d);r=mix(r,hz,z*(fl?.35:.5));}
 if(gg){r*=.94+.06*mod(f.y,2.);r=mix(r,vec3(h(f+floor(tm*30.)*7.)),clamp(nz+.035,0.,1.));}
-gl_FragColor=vec4(r,1.);}`}));
+gl_FragColor=vec4(r,em?.0:1.);}`}));
+// 上好色之後：柔邊、景深、光暈、暗角、底片顆粒
+const lin=()=>new T.WebGLRenderTarget(4,4,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false,depthBuffer:false}),FD=lin(),B1=lin(),B2=lin(),quad=(u,fs)=>{const m=new T.Mesh(post.geometry,new T.ShaderMaterial({uniforms:u,depthTest:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;\n'+fs}));m.frustumCulled=false;const S=new T.Scene();S.add(m);return S};
+const UB={t:{value:FD.texture},s:U.s},UC={t:{value:B1.texture},v:{value:new T.Vector2()}},UF={t:{value:FD.texture},b:{value:B1.texture},a:{value:A.texture},s:U.s,tm:U.tm,nt:U.nt,near:{value:1},k:{value:1}};
+const qB=quad(UB,`uniform sampler2D t;uniform vec2 s;void main(){vec3 c=vec3(0.);for(int y=-1;y<=1;y+=2)for(int x=-1;x<=1;x+=2){vec4 q=texture2D(t,u+vec2(x,y)*1.5/s);float m=max(q.r,max(q.g,q.b));c+=q.rgb*(smoothstep(.72,1.,m)*.55+(1.-q.a)*.55);}gl_FragColor=vec4(c*.25,1.);}`),
+qC=quad(UC,`uniform sampler2D t;uniform vec2 v;void main(){vec3 c=texture2D(t,u).rgb*.2;for(int i=1;i<=5;i++){float k=float(i),w=.16*exp(-k*k*.09);c+=(texture2D(t,u+v*k*1.6).rgb+texture2D(t,u-v*k*1.6).rgb)*w*.72;}gl_FragColor=vec4(c,1.);}`),
+qF=quad(UF,`uniform sampler2D t,b,a;uniform vec2 s;uniform float tm,nt,near,k;
+float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*91.7);}
+float lu(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec2 e=1./s;vec3 c=texture2D(t,u).rgb;
+ float m=lu(c),n0=lu(texture2D(t,u+e*vec2(-1.,-1.)).rgb),n1=lu(texture2D(t,u+e*vec2(1.,-1.)).rgb),n2=lu(texture2D(t,u+e*vec2(-1.,1.)).rgb),n3=lu(texture2D(t,u+e*vec2(1.,1.)).rgb),lo=min(m,min(min(n0,n1),min(n2,n3))),hi=max(m,max(max(n0,n1),max(n2,n3)));
+ if(hi-lo>max(.03,hi*.08)){vec2 d=vec2(-((n0+n1)-(n2+n3)),(n0+n2)-(n1+n3));float q=max((n0+n1+n2+n3)*.03125,.0078);d=clamp(d/(min(abs(d.x),abs(d.y))+q),-6.,6.)*e;vec3 A=.5*(texture2D(t,u-d*.1667).rgb+texture2D(t,u+d*.1667).rgb),B=A*.5+.25*(texture2D(t,u-d*.5).rgb+texture2D(t,u+d*.5).rgb);float g=lu(B);c=(g<lo||g>hi)?A:B;}
+ float d=texture2D(a,u).a,co=near*max(smoothstep(.245,.17,d)*6.5,smoothstep(.52,.80,d)*1.7)*k*s.y/900.;
+ if(co>.6){vec3 q=c;float w=1.;for(int i=0;i<12;i++){float j=float(i)+.5,an=j*2.39996,ra=sqrt(j/12.)*co;vec2 p=u+vec2(cos(an),sin(an))*ra*e;float dd=textureLod(a,p,0.).a,ww=abs(dd-d)<.16||dd<d?1.:.12;q+=textureLod(t,p,0.).rgb*ww;w+=ww;}c=q/w;}
+ vec3 bl=texture2D(b,u).rgb*k;c+=bl*(1.-c*.7)*mix(.55,.95,nt);
+ c=mix(vec3(lu(c)),c,1.10);c=mix(c,c*c*(3.-2.*c),.38);
+ vec2 v=(u-.5)*vec2(1.,.92);c*=1.-smoothstep(.16,.62,dot(v,v)*1.55)*mix(.13,.62,nt);
+ float g=h(gl_FragCoord.xy+floor(tm*14.)*17.13)+h(gl_FragCoord.yx+floor(tm*14.)*5.7+91.)-1.;c+=g*mix(.030,.050,nt)*(1.-.45*lu(c));
+ gl_FragColor=vec4(c,1.);}`);
+const qL=quad(UF,`uniform sampler2D t;uniform vec2 s;uniform float tm,nt;
+float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*91.7);}
+float lu(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec3 c=texture2D(t,u).rgb;
+ c=mix(vec3(lu(c)),c,1.10);c=mix(c,c*c*(3.-2.*c),.38);
+ vec2 v=(u-.5)*vec2(1.,.92);c*=1.-smoothstep(.16,.62,dot(v,v)*1.55)*mix(.13,.62,nt);
+ float g=h(gl_FragCoord.xy+floor(tm*14.)*17.13)+h(gl_FragCoord.yx+floor(tm*14.)*5.7+91.)-1.;c+=g*mix(.030,.050,nt)*(1.-.45*lu(c));
+ gl_FragColor=vec4(c,1.);}`);
+const clockEl=$('#clock'),TT=new T.Group();{TT.userData={id:0};TT.position.set(4,0,-800);S.add(TT);const FW=2048,FH=640,BL=430,K=.45,m=tex(FW,FH,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);/* 名字的字形先畫成圖，每台裝置看起來才會一樣；content.js 改了名字，就改用裝置裡的襯線字畫 */const own=()=>{g.fillStyle='#fff';g.textAlign='center';let z=330;const F=()=>g.font=`500 ${z}px Georgia,"Times New Roman",serif`;F();while(g.measureText(SITE.name).width>w*.94){z-=6;F()}g.fillText(SITE.name,w/2,BL)};if(SITE.name==='Lag-master'){const i=new Image;i.onload=()=>{g.drawImage(i,0,0,w,h);m.needsUpdate=true};i.onerror=()=>{own();m.needsUpdate=true};i.src='img/title.png?v=1'}else own()});
+ const fs=rf=>`varying vec2 q;uniform sampler2D m,b;uniform vec3 uL;uniform float nt,tm;void main(){vec2 p=q;float B=texture2D(b,q*vec2(3.1,1.05)).r-.5;${rf?'p.x+=sin(q.y*62.+tm*1.3)*.0035+sin(q.y*140.-tm*2.)*.002;':''}float a=texture2D(m,p).r+B*.22;if(a<.5)discard;float y=(q.y-${(1-BL/FH).toFixed(4)})/.52;vec3 c=vec3(1.,.985,.94)*mix(uL,vec3(1.),mix(.25,.42,nt))*(1.+B*.20);${rf?'float k=fract(sin(floor(q.y*46.+B*2.)*91.7)*437.5);if(k<.30+y*.75)discard;c=mix(c,vec3(.25,.72,.86)*uL,.42);':'c=mix(c*vec3(.62,.84,.95),c,smoothstep(-.02,.42,y+B*.3));'}gl_FragColor=vec4(c,1.);}`,
+ mk=rf=>new T.ShaderMaterial({uniforms:{m:{value:m},b:BRU0,uL:U.uL,nt:U.nt,tm:U.tm},side:T.DoubleSide,vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:fs(rf)}),w=FW*K,h=FH*K,up=new T.PlaneGeometry(w,h).translate(0,h/2-(FH-BL)*K,0),dn=new T.PlaneGeometry(w,h).translate(0,h/2-(FH-BL)*K,0).scale(1,1.5,1).rotateX(Math.PI/2);
+ TT.add(mesh(TT,up,0,0,{mat:mk(0),glow:.7,cast:false}),mesh(TT,dn,0,0,{mat:mk(1),glow:.7,cast:false,p:[0,.9,1]}))}
 const PS=new T.Scene(),PC=new T.Camera();post.frustumCulled=false;PS.add(post);
 // ---------- 視角：坐在桌前，滑鼠指哪裡就看哪裡 ----------
 let fov0=46,mode='desk',W=1,H=1,lean=0,leanTo=0,PH=-.35,nb=0,touch=matchMedia('(pointer:coarse)').matches;const look={x:0,y:0,tx:0,ty:0},eye=new T.Vector3(),q0=new T.Quaternion(),q1=new T.Quaternion(),eu=new T.Euler(0,0,0,'YXZ'),v3=new T.Vector3(),pose={p:new T.Vector3(),q:new T.Quaternion()};
-function size(){W=Math.ceil(innerWidth/px);H=Math.ceil(innerHeight/px);R.setSize(W,H,false);cv.style.width=W*px+'px';cv.style.height=H*px+'px';(MRT?[G3]:[A,B,C]).forEach(t=>t.setSize(W,H));U.s.value.set(W,H);cam.aspect=W/H;nb=clampN((1.02-cam.aspect)/.55,0,1);const t=Math.max(.56,5.1/(11.3*(1+.3*nb)*cam.aspect));cam.fov=fov0=2*Math.atan(t)*180/Math.PI;cam.updateProjectionMatrix();
+function size(){W=Math.ceil(innerWidth/px);H=Math.ceil(innerHeight/px);R.setSize(W,H,false);cv.style.width=W*px+'px';cv.style.height=H*px+'px';(MRT?[G3]:[A,B,C]).forEach(t=>t.setSize(W,H));FD.setSize(W,H);B1.setSize(W>>2,H>>2);B2.setSize(W>>2,H>>2);U.s.value.set(W,H);cam.aspect=W/H;nb=clampN((1.02-cam.aspect)/.55,0,1);const t=Math.max(.56,5.1/(11.3*(1+.3*nb)*cam.aspect));cam.fov=fov0=2*Math.atan(t)*180/Math.PI;cam.updateProjectionMatrix();
  S.updateMatrixWorld(true);const m=lap.scr.matrixWorld,c=v0([0,0,0]).applyMatrix4(m),n=v0([0,1,0]).transformDirection(m),d=Math.max(2.85*LS/(.9*2*t),5*LS/(.95*2*t*cam.aspect));pose.p.copy(c).addScaledVector(n,d);eu.set(-Math.asin(n.y),0,0);pose.q.setFromEuler(eu);dirtyView=3}
 let dirtyView=3;
 function place(){const yaw=touch?.8:.36,l=lean*lean*(3-2*lean),a=chair.turn,c=Math.cos(a),s=Math.sin(a),ox=look.x*.7-.5*nb*(chair.spot.id==='desk'),oz=.1+3.3*nb;eye.set(chair.x+ox*c+oz*s,7.7+1.7*nb+chair.bob,chair.z-ox*s+oz*c);eu.set(PH-.12*nb+look.y*.2-.42*sst(-.62,-1,look.y)*(touch?0:1)+chair.pitch+chair.lift,a+chair.look-look.x*yaw,chair.roll);q0.setFromEuler(eu);cam.position.lerpVectors(eye,pose.p,l);cam.quaternion.slerpQuaternions(q0,pose.q,l);
@@ -230,7 +267,7 @@ function startPass(){hint=false;hov=null;if(RM){showFilm(true);return}mode='pass
 function passTick(dt){pass.t+=dt;const g=drone.g,a=Math.min(1,pass.t/.8),b=clampN((pass.t-.7)/1.35,0,1),k=b*b*(1.6-.6*b);if(a<1||b<=0)g.position.lerpVectors(pass.p0,pass.c.getPoint(0),ease(a));else pass.c.getPoint(k,g.position);const dx=cam.position.x-g.position.x,dz=Math.max(1.5,cam.position.z+3-g.position.z),yw=Math.atan2(dx,dz),w=ease(a);g.rotation.set(-.12*w+.5*sst(0,.35,b),pass.yaw+(yw-pass.yaw)*w,Math.sin(pass.t*5)*.05+.22*Math.sin(b*3.1),'YXZ');
  if(g.position.z<cam.position.z-1.2){mx4.lookAt(cam.position,tp.copy(g.position).setY(Math.min(g.position.y,cam.position.y+(cam.position.z-g.position.z)*.42)),UP);tq.setFromRotationMatrix(mx4);pass.q=pass.q||new T.Quaternion();pass.q.copy(tq);pass.w=.85*ease(clampN(pass.t/1.3,0,1))}if(pass.q)cam.quaternion.slerp(pass.q,pass.w);if(b>.55)shake=Math.max(shake,(b-.55)*4);
  if(b>.8&&!pass.shown){pass.shown=true;showFilm(true)}if(b>=1&&pass.t>2.7){mode='film';drone.g.visible=false}}
-const film=$('#film');$('#film .scr').innerHTML=FPV.length?yt(FPV[0]):'影片準備中';$('#filmT').textContent=FPV.length?FPV[0].desc||FPV[0].title:'飛行影片整理好就會在這裡播放。';$('#os .mark').textContent=SITE.name;{const e=SITE.egg||{},s=$('#egg .slot');$('#eggT').textContent=e.title||'你掀到彩蛋了！';$('#egg p').textContent=e.text||'';if(yid(e.youtube))s.innerHTML=yt(e);else if(e.img){const i=new Image;i.src=e.img;i.alt=e.title||'';s.append(i)}else s.hidden=true}
+const film=$('#film');$('#film .scr').innerHTML=FPV.length?yt(FPV[0]):'影片準備中';$('#filmT').textContent=FPV.length?FPV[0].desc||FPV[0].title:'飛行影片整理好就會在這裡播放。';{const e=SITE.egg||{},s=$('#egg .slot');$('#eggT').textContent=e.title||'你掀到彩蛋了！';$('#egg p').textContent=e.text||'';if(yid(e.youtube))s.innerHTML=yt(e);else if(e.img){const i=new Image;i.src=e.img;i.alt=e.title||'';s.append(i)}else s.hidden=true}
 function showFilm(o){film.classList.toggle('on',o);film.inert=!o;document.body.classList.toggle('away',o);$('.ctl').inert=o;if(o){if(RM)mode='film';$('#toSim').focus({preventScroll:true,focusVisible:false})}}
 function backToDesk(){const g=drone.g;g.visible=true;mode='desk';drone.t=0;drone.h=RM?0:2.6;drone.s=26;g.position.set(g.userData.x,g.position.y,g.userData.z);g.userData.ox=g.userData.oz=0;pass.q=null;document.body.classList.remove('away');$('.ctl').inert=false;look.tx=look.ty=0;$('#open').focus({preventScroll:true,focusVisible:false})}
 $('#filmBack').onclick=()=>{showFilm(false);backToDesk()};$('#toSim').onclick=()=>{showFilm(false);startSim()};
@@ -311,15 +348,16 @@ const swap=k=>{for(const m of meshes)m.material=k==='lit'?lit:m.userData[k]};
 // 顏色、光影、輪廓編號一次畫完，分別寫進三張圖；顏色和編號的 Color 物件是共用的，別處改了這裡就跟著變
 // 點光源的算式和 three.js 相同，只是省掉用不到的步驟；沒亮或照不到的燈直接跳過
 const LIT=T.ShaderChunk.lights_fragment_begin.replace(/getPointLightInfo\([^;]*;[\s\S]*?RE_Direct\([^;]*;/,'pV=pointLight.position-geometryPosition;pD=dot(pV,pV);pQ=pD/(pointLight.distance*pointLight.distance);if(pQ<1.&&pointLight.color.g+pointLight.color.b>0.){pI=inversesqrt(pD);pQ=1.-pQ*pQ;pS+=pointLight.color*(max(dot(geometryNormal,pV)*pI,0.)*pQ*pQ*(pointLight.decay>1.?pI*sqrt(pI):pI));}').replace('PointLight pointLight;','PointLight pointLight;vec3 pV,pS=vec3(0.);float pD,pQ,pI;').replace(/(PointLight pointLight;[\s\S]*?#pragma unroll_loop_end)/,'$1\nreflectedLight.directDiffuse+=pS*RECIPROCAL_PI*material.diffuseColor;');
-const OUT3='layout(location=1) out highp vec4 o1;layout(location=2) out highp vec4 o2;uniform vec3 idc;\n',one=d=>{if(d.one)return d.one;const a=d.alb,idc={value:d.id.color};if(a.isShaderMaterial){a.uniforms.idc=idc;a.fragmentShader=OUT3+a.fragmentShader.replace(/\}\s*$/,'o1=vec4(0.,0.,0.,1.);o2=vec4(idc,1.);}');a.needsUpdate=true;return d.one=a}
- const m=new T.MeshLambertMaterial({map:a.map,side:a.side,vertexColors:a.vertexColors,polygonOffset:a.polygonOffset,polygonOffsetFactor:a.polygonOffsetFactor,polygonOffsetUnits:a.polygonOffsetUnits}),gr=!!a.userData.dt;m.color=a.color;m.onBeforeCompile=s=>{if(gr)a.onBeforeCompile(s);s.uniforms.idc=idc;s.fragmentShader=OUT3+s.fragmentShader.replace('#include <lights_lambert_fragment>','vec3 al=diffuseColor.rgb;diffuseColor.rgb=vec3(1.);\n#include <lights_lambert_fragment>').replace('#include <lights_fragment_begin>',LIT).replace('#include <opaque_fragment>','gl_FragColor=vec4(al,1.);o1=vec4(outgoingLight,1.);o2=vec4(idc,1.);')};m.customProgramCacheKey=()=>'one'+gr;return d.one=m};
+
+const OUT3='layout(location=1) out highp vec4 o1;layout(location=2) out highp vec4 o2;uniform vec3 idc;\n',PNT=`{float D=max(length(vViewPosition),1.);vec3 N=abs(cross(dFdx(vP),dFdy(vP)));vec2 q=N.y>N.x&&N.y>N.z?vP.xz:N.x>N.z?vP.zy:vP.xy;float lo=log2(D*.62),k=floor(lo),z=lo-k,B=mix(texture2D(bru,q*exp2(-k)).r,texture2D(bru,q*exp2(-k-1.)+.37).r,z);vec3 wn=inverseTransformDirection(normal,viewMatrix);float hm=mix(.74,1.10,wn.y*.5+.5);gl_FragColor=vec4(al,clamp(log2(D)/13.2,0.,.995));o1=vec4(outgoingLight.r*hm,outgoingLight.gb,clamp(.5+(B-.5)*1.5,0.,1.));o2=vec4(idc,1.);}`,one=d=>{if(d.one)return d.one;const a=d.alb,idc={value:d.id.color};if(a.isShaderMaterial){a.uniforms.idc=idc;a.fragmentShader=OUT3+a.fragmentShader.replace(/\}\s*$/,'o1=vec4(0.,0.,0.,.5);o2=vec4(idc,1.);}');a.needsUpdate=true;return d.one=a}
+ const m=new T.MeshLambertMaterial({map:a.map,side:a.side,vertexColors:a.vertexColors,polygonOffset:a.polygonOffset,polygonOffsetFactor:a.polygonOffsetFactor,polygonOffsetUnits:a.polygonOffsetUnits}),gr=!!a.userData.dt;m.color=a.color;m.onBeforeCompile=s=>{if(gr)a.onBeforeCompile(s);s.uniforms.idc=idc;s.uniforms.bru=BRU;s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;');s.fragmentShader=OUT3+'uniform sampler2D bru;varying vec3 vP;\n'+s.fragmentShader.replace('#include <lights_lambert_fragment>','vec3 al=diffuseColor.rgb;diffuseColor.rgb=vec3(1.);\n#include <lights_lambert_fragment>').replace('#include <lights_fragment_begin>',LIT).replace('#include <opaque_fragment>',PNT)};m.customProgramCacheKey=()=>'one'+gr;return d.one=m};
 let dressed=0;const dress=()=>{for(;dressed<meshes.length;dressed++)meshes[dressed].material=one(meshes[dressed].userData)};
 const sunAt=o=>{const p=sm.p,c=sun.shadow.camera,w=o?110:17;if(o)sun.target.position.set(Math.round(p.x),ground(p.x,p.z),Math.round(p.z));else sun.target.position.set(0,0,0);sun.position.copy(sky.dir).multiplyScalar(o?190:28).add(sun.target.position);sun.target.updateMatrixWorld();if(c.right!==w){Object.assign(c,{left:-w,right:w,top:o?w:15,bottom:o?-w:-13,far:o?460:70});c.updateProjectionMatrix()}};
 const shoot=(t,k,c)=>{swap(k);R.setClearColor(c);R.setRenderTarget(t);R.render(S,cam)};
 // 陰影只在光線變了、或東西有動的時候重算；白天窗邊有樹影，每秒另外搖 5 次
 S.matrixWorldAutoUpdate=false;let shT=-1e9,shN=0,shW=0,shV=-1;
 function shade(){const w=sun.shadow.camera.right,desk=mode==='desk',mv=act||lean!==leanTo||f.dirty||rips.length||wr.length||chair.move||chess.live||egg.t>=0||drone.t>0||drone.h>.01||lamp.at.distanceToSquared(lamp.goal)>1e-5;shN++;if(w!==shW||sky.ver!==shV||shT<0||(desk||mode==='chess'?mv&&(level<2||shN%2===0):shN%(level?4:2)===0)||last-shT>(sway.visible?200*(1+level):2000)){shT=last;shW=w;shV=sky.ver;R.shadowMap.needsUpdate=true}}
-function draw(){sea.tick(last);sunAt(mode==='sim'&&sm.at==='out');if(mode!=='sim')U.fp.value=0;S.updateMatrixWorld();shade();if(MRT){dress();R.setClearColor(0);R.setRenderTarget(G3);R.render(S,cam)}else{shoot(B,'lit',0xff0000);shoot(A,'alb',0xd5e2d6);shoot(C,'id',0)}R.setRenderTarget(null);R.render(PS,PC)}
+function draw(){sea.tick(last);sunAt(mode==='sim'&&sm.at==='out');if(mode!=='sim')U.fp.value=0;S.updateMatrixWorld();shade();if(MRT){dress();R.setClearColor(0);R.setRenderTarget(G3);R.render(S,cam)}else{shoot(B,'lit',0xff0000);shoot(A,'alb',0xd5e2d6);shoot(C,'id',0)}U.tm.value=last*.001;U.nt.value=sky.night;TT.position.y=sea.y;TT.visible=mode!=='sim'||clockEl.hidden;/* 競賽時收起大標題，才看得清楚框門 */TT.scale.setScalar(Math.min(1,1.42*Math.tan(fov0*Math.PI/360)*cam.aspect)*(1-.2*nb));TT.position.x=4-55*nb;U.hz.value.copy(sky.haze);UF.near.value=mode==='desk'?1-lean:mode==='chess'?1-seatK:0;R.setRenderTarget(FD);R.render(PS,PC);/* 弱的電腦：第 3 級不做景深和光暈，最低那級連柔邊也省掉 */UF.k.value=level>2?0:1;if(level>2){R.setRenderTarget(null);R.render(level>3?qL:qF,PC);return}R.setRenderTarget(B1);R.render(qB,PC);for(let n=0;n<(level?1:2);n++){UC.t.value=B1.texture;UC.v.value.set((1+n)/B1.width,0);R.setRenderTarget(B2);R.render(qC,PC);UC.t.value=B2.texture;UC.v.value.set(0,(1+n)/B1.height);R.setRenderTarget(B1);R.render(qC,PC)}R.setRenderTarget(null);R.render(qF,PC)}
 // ---------- 互動 ----------
 let last=performance.now(),slowN=0,slowT=0,ups=0,rate=60,born=1e12,cost=5,tuned=0;
 const ray=new T.Raycaster(),nd=new T.Vector2(9,9),flat=new T.Plane(new T.Vector3(0,1,0),0),hi=new T.Plane(new T.Vector3(0,1,0),-.5),ptr={x:0,y:0,in:false,mouse:!touch};let act=null,held=null,hov=null,over='',hint=touch;
@@ -376,6 +414,8 @@ function showOS(o){if(osOn===o)return;osOn=o;if(o)fit();os.classList.toggle('on'
 $('#open').onclick=()=>setLean(true);$('#back').onclick=()=>setLean(false);
 addEventListener('keydown',e=>{if(mode==='desk'&&!leanTo&&!chair.move&&/^Arrow(Left|Right)$/.test(e.key)&&!e.target.closest('input,select')){chair.goal+=e.key==='ArrowLeft'?.45:-.45;e.preventDefault()}if(e.key!=='Escape')return;if(mode==='sim')return stopSim();if(mode==='chess')return sit(false);if(mode==='film')return $('#filmBack').click();if(!leanTo)return;if(!startM.hidden){startO(false);return startB.focus()}const w=topW();if(w)w.querySelector('.cl').click();else setLean(false)});
 if(touch)$('#tip').textContent='滑動畫面可以左右看，右邊有一盤棋。';
+// 手機：建議改用電腦或電腦版網站。關掉就不再出現；已經是電腦版網站（畫面寬 900 以上）或平板也不出現
+{const p=$('#pc'),K='lag-master-pc';let seen=0;try{seen=localStorage.getItem(K)}catch(e){}const see=()=>{p.hidden=!!seen||!touch||innerWidth>=900||Math.min(innerWidth,innerHeight)>=600};see();addEventListener('resize',see);$('#pcX').onclick=()=>{seen=1;see();try{localStorage.setItem(K,'1')}catch(e){}}}
 // ---------- 每一格 ----------
 const snd=sound({$});
 // 畫質 0 最清楚、4 最省。先用輕畫質實際畫幾張計時，電腦夠力才往上加；之後只有真的量到太慢才降
